@@ -13,12 +13,12 @@ import { categoriesRepository } from '@/core/repositories/categories'
 import { searchWorkspace, type SearchResults } from '@/core/search'
 import { cn } from '@/lib/cn'
 
-const TYPES = ['tasks', 'projects', 'habits', 'objectives', 'journal', 'notes'] as const
+const TYPES = ['tasks', 'projects', 'habits', 'objectives', 'journal', 'notes', 'bookmarks'] as const
 type SearchType = (typeof TYPES)[number]
 
 const STATUS_OPTIONS = ['todo', 'in_progress', 'done', 'active', 'paused', 'completed', 'archived'] as const
 
-const EMPTY: SearchResults = { tasks: [], projects: [], habits: [], objectives: [], journal: [], notes: [] }
+const EMPTY: SearchResults = { tasks: [], projects: [], habits: [], objectives: [], journal: [], notes: [], bookmarks: [] }
 
 function inDateRange(date: string | undefined, from: string, to: string): boolean {
   if (!from && !to) return true
@@ -34,7 +34,7 @@ export function SearchPage() {
   const [q, setQ] = useState('')
   const [results, setResults] = useState<SearchResults>(EMPTY)
   const [loading, setLoading] = useState(false)
-  const [enabled, setEnabled] = useState<Record<SearchType, boolean>>({ tasks: true, projects: true, habits: true, objectives: true, journal: true, notes: true })
+  const [enabled, setEnabled] = useState<Record<SearchType, boolean>>({ tasks: true, projects: true, habits: true, objectives: true, journal: true, notes: true, bookmarks: true })
   const [statusFilter, setStatusFilter] = useState('all')
   const [projectFilter, setProjectFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
@@ -65,10 +65,11 @@ export function SearchPage() {
       objectives: results.objectives.filter((o) => statusMatch(o.status) && categoryMatch(o.categoryId) && inDateRange(o.targetDate ?? o.createdAt, dateFrom, dateTo)),
       journal: results.journal.filter((j) => projectMatch(j.projectId) && categoryMatch(j.categoryId) && inDateRange(j.date, dateFrom, dateTo)),
       notes: results.notes.filter((n) => projectMatch(n.projectId) && categoryMatch(n.categoryId) && inDateRange(n.updatedAt, dateFrom, dateTo)),
+      bookmarks: results.bookmarks.filter((b) => projectMatch(b.projectId) && categoryMatch(b.categoryId) && inDateRange(b.createdAt, dateFrom, dateTo)),
     }
   }, [results, statusFilter, projectFilter, categoryFilter, dateFrom, dateTo])
 
-  const total = filtered.tasks.length + filtered.projects.length + filtered.habits.length + filtered.objectives.length + filtered.journal.length + filtered.notes.length
+  const total = filtered.tasks.length + filtered.projects.length + filtered.habits.length + filtered.objectives.length + filtered.journal.length + filtered.notes.length + filtered.bookmarks.length
   const hasQuery = q.trim().length > 0
   const filterCount = [statusFilter !== 'all', projectFilter !== 'all', categoryFilter !== 'all', !!dateFrom, !!dateTo].filter(Boolean).length
 
@@ -160,6 +161,9 @@ export function SearchPage() {
           </Section>}
           {enabled.notes && <Section title="Notes" count={filtered.notes.length}>
             {filtered.notes.map((n) => <Link key={n.id} to={`/knowledge/${n.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{n.title}</Link>)}
+          </Section>}
+          {enabled.bookmarks && <Section title="Bookmarks" count={filtered.bookmarks.length}>
+            {filtered.bookmarks.map((b) => <Link key={b.id} to={`/knowledge?bookmark=${b.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{b.title}</span><span className="text-[11px] text-[var(--text-muted)] truncate">{b.url}</span></Link>)}
           </Section>}
         </div>
       )}

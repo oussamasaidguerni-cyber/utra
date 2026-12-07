@@ -4,6 +4,7 @@ import { bootstrapDatabase } from '@/core/database/bootstrap'
 import { settingsRepository } from '@/core/repositories/settings'
 import { spacesRepository } from '@/core/repositories/spaces'
 import { dashboardsRepository } from '@/core/repositories/dashboards'
+import { db } from '@/core/database/db'
 
 interface AppState {
   ready: boolean
@@ -20,6 +21,8 @@ interface AppState {
   shortcutsOpen: boolean
 
   init: () => Promise<void>
+  retryInit: () => Promise<void>
+  resetLocalData: () => Promise<void>
   refreshSpaces: () => Promise<void>
   refreshDashboard: () => Promise<void>
   setActiveDashboard: (dashboardId: string) => Promise<void>
@@ -48,7 +51,13 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (get().loading || get().ready) return
     set({ loading: true, error: null })
     try {
-      const { workspace, spaces, settings, dashboard } = await bootstrapDatabase()
+      const result = await Promise.race([
+        bootstrapDatabase(),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Workspace initialization timed out. Reload the page. If this keeps happening, use "Reset local data" to rebuild local storage.')), 12000),
+        ),
+      ])
+      const { workspace, spaces, settings, dashboard } = result
       set({
         workspace,
         spaces,
@@ -56,12 +65,37 @@ export const useAppStore = create<AppState>((set, get) => ({
         activeDashboard: dashboard,
         ready: true,
         loading: false,
+        error: null,
       })
     } catch (err) {
       console.error('UTRA bootstrap failed', err)
       set({
         loading: false,
+        ready: false,
         error: err instanceof Error ? err.message : 'Failed to initialize UTRA.',
+      })
+    }
+  },
+
+  retryInit: async () => {
+    set({ loading: false, ready: false, error: null })
+    await get().init()
+  },
+
+  resetLocalData: async () => {
+    set({ loading: true, ready: false, error: null })
+    try {
+      db.close()
+      await db.delete()
+      await db.open()
+      const { workspace, spaces, settings, dashboard } = await bootstrapDatabase()
+      set({ workspace, spaces, settings, activeDashboard: dashboard, ready: true, loading: false, error: null })
+    } catch (err) {
+      console.error('UTRA reset failed', err)
+      set({
+        loading: false,
+        ready: false,
+        error: err instanceof Error ? err.message : 'Failed to reset local data.',
       })
     }
   },

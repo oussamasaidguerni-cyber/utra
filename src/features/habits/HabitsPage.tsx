@@ -52,13 +52,19 @@ export function HabitsPage() {
   const [days, setDays] = useState<number[]>([1,2,3,4,5])
   const [saving, setSaving] = useState(false)
   const [monthCursor, setMonthCursor] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [expandedHabitId, setExpandedHabitId] = useState<string | null>(searchParams.get('habit'))
 
   useEffect(() => {
     const habitId = searchParams.get('habit')
     if (habitId) setExpandedHabitId(habitId)
-  }, [searchParams])
+    if (searchParams.get('new') === '1') {
+      setOpen(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('new')
+      setSearchParams(next, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   const last7 = useMemo(() => {
     const res: string[] = []

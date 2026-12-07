@@ -11,6 +11,8 @@ import { useRepoQuery } from '@/hooks/useRepoQuery'
 import { projectsRepository } from '@/core/repositories/projects'
 import { tasksRepository } from '@/core/repositories/tasks'
 import { milestonesRepository } from '@/core/repositories/milestones'
+import { journalRepository } from '@/core/repositories/journal'
+import { notesRepository } from '@/core/repositories/knowledge'
 import { db } from '@/core/database/db'
 import type { Priority, ProjectStatus, Task } from '@/types'
 import { formatDateMedium } from '@/lib/date'
@@ -34,6 +36,8 @@ export function ProjectDetailPage() {
     const all = await db.activityEvents.where('entityId').equals(id).toArray()
     return all.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 20)
   }, [id])
+  const { data: journal } = useRepoQuery(() => (spaceId ? journalRepository.listBySpace(spaceId) : Promise.resolve([])), [spaceId])
+  const { data: notes } = useRepoQuery(() => (spaceId ? notesRepository.listBySpace(spaceId) : Promise.resolve([])), [spaceId])
 
   const [msTitle, setMsTitle] = useState('')
   const [msDueDate, setMsDueDate] = useState('')
@@ -47,6 +51,8 @@ export function ProjectDetailPage() {
   const availableTasks = useMemo(() => (allTasks ?? []).filter((t) => !t.parentTaskId && t.projectId !== id), [allTasks, id])
   const progress = useMemo(() => (project ? calculateProjectProgress(project, allTasks ?? []) : null), [project, allTasks])
   const displayPct = progress?.pct ?? 0
+  const relatedJournal = useMemo(() => (journal ?? []).filter((e) => e.projectId === id).slice(0, 6), [journal, id])
+  const relatedNotes = useMemo(() => (notes ?? []).filter((n) => n.projectId === id).slice(0, 6), [notes, id])
 
   if (!project) {
     return <div className="py-10 text-[14px] text-[var(--text-secondary)]">Project not found. <Link to="/projects" className="underline">Back to projects</Link></div>
@@ -244,6 +250,28 @@ export function ProjectDetailPage() {
                 <p className="mt-2 text-[11px] text-[var(--text-muted)]">Manual progress is used only when there are no linked tasks.</p>
               </div>
             )}
+          </section>
+
+          <section className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+            <h2 className="text-[14px] font-medium text-[var(--text)]">Related records</h2>
+            <div className="mt-4 space-y-4">
+              <div>
+                <p className="mb-2 text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">Journal</p>
+                {relatedJournal.length === 0 ? <p className="text-[13px] text-[var(--text-muted)]">No linked journal entries.</p> : (
+                  <div className="space-y-2">
+                    {relatedJournal.map((e) => <Link key={e.id} to={`/journal/${e.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{e.title || e.date}</Link>)}
+                  </div>
+                )}
+              </div>
+              <div>
+                <p className="mb-2 text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">Notes</p>
+                {relatedNotes.length === 0 ? <p className="text-[13px] text-[var(--text-muted)]">No linked notes.</p> : (
+                  <div className="space-y-2">
+                    {relatedNotes.map((n) => <Link key={n.id} to={`/knowledge/${n.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{n.title}</Link>)}
+                  </div>
+                )}
+              </div>
+            </div>
           </section>
 
           <section className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">

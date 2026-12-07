@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   Plus,
   Wallet,
@@ -152,6 +153,15 @@ export function FinancePage() {
 
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      openNewTransaction('expense')
+      setSearchParams({}, { replace: true })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, setSearchParams])
 
   const txItems = transactions ?? []
   const accountItems = accounts ?? []
@@ -1036,25 +1046,29 @@ function TransactionRow({
 }) {
   const minor = transactionMinor(tx)
   return (
-    <div className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--surface)]">
-      <div className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full', tx.type === 'income' ? 'bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'bg-[rgba(212,106,106,0.1)] text-[#E7A0A0]')}>
-        {tx.type === 'income' ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] text-[var(--text)]">{tx.note || categoryName || (tx.type === 'income' ? 'Income' : 'Expense')}</p>
-        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
-          <span>{formatDateMedium(tx.date)}</span>
-          {categoryName ? <span>· {categoryName}</span> : null}
-          {accountName ? <span>· {accountName}</span> : null}
-          <span>· {tx.currency}</span>
+    <div className="flex flex-col gap-3 px-4 py-3 hover:bg-[var(--surface)] sm:flex-row sm:items-center">
+      <div className="flex min-w-0 flex-1 items-start gap-3">
+        <div className={cn('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:mt-0', tx.type === 'income' ? 'bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'bg-[rgba(212,106,106,0.1)] text-[#E7A0A0]')}>
+          {tx.type === 'income' ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[13px] text-[var(--text)]">{tx.note || categoryName || (tx.type === 'income' ? 'Income' : 'Expense')}</p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--text-muted)]">
+            <span>{formatDateMedium(tx.date)}</span>
+            {categoryName ? <span className="min-w-0 truncate">· {categoryName}</span> : null}
+            {accountName ? <span className="min-w-0 truncate">· {accountName}</span> : null}
+            <span>· {tx.currency}</span>
+          </div>
         </div>
       </div>
-      <span className={cn('shrink-0 text-[13px] font-medium tabular-nums', tx.type === 'income' ? 'text-[#A9D2B2]' : 'text-[var(--text)]')}>
-        {tx.type === 'income' ? '+' : '−'}{formatMinor(minor, tx.currency)}
-      </span>
-      <div className="flex shrink-0 items-center gap-1">
-        <button onClick={onEdit} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Edit transaction"><Pencil size={14} /></button>
-        <button onClick={onDelete} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete transaction"><Trash2 size={14} /></button>
+      <div className="flex items-center justify-between gap-3 pl-11 sm:justify-end sm:pl-0">
+        <span className={cn('shrink-0 text-[13px] font-medium tabular-nums', tx.type === 'income' ? 'text-[#A9D2B2]' : 'text-[var(--text)]')}>
+          {tx.type === 'income' ? '+' : '−'}{formatMinor(minor, tx.currency)}
+        </span>
+        <div className="flex shrink-0 items-center gap-1">
+          <button onClick={onEdit} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Edit transaction"><Pencil size={14} /></button>
+          <button onClick={onDelete} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete transaction"><Trash2 size={14} /></button>
+        </div>
       </div>
     </div>
   )

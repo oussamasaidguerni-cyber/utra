@@ -75,6 +75,9 @@ export interface BootstrapResult {
 }
 
 export async function bootstrapDatabase(): Promise<BootstrapResult> {
+  if (!db.isOpen()) {
+    await db.open()
+  }
   return db.transaction('rw', [db.workspaces, db.spaces, db.settings, db.dashboards], async () => {
     const now = nowISO()
 

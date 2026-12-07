@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { X, Plus, Trash2, CheckCircle2, Circle } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { X, Plus, Trash2, CheckCircle2, Circle, ExternalLink } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input, TextArea } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
@@ -96,6 +97,7 @@ export function TaskDetailPanel({ task, projects, objectives, categories, custom
             <p className="mt-1 text-[12px] text-[var(--text-muted)] truncate">{task.id}</p>
           </div>
           <div className="flex items-center gap-2">
+            <Link to={`/tasks/${task.id}`} className="hidden sm:inline-flex items-center gap-1.5 rounded-[6px] px-2 py-1.5 text-[12px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"><ExternalLink size={13} />Open page</Link>
             <Button variant="danger" size="sm" onClick={() => void deleteTask()}><Trash2 size={14} />Delete</Button>
             <button onClick={onClose} className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Close"><X size={18} /></button>
           </div>
@@ -149,6 +151,7 @@ export function TaskDetailPanel({ task, projects, objectives, categories, custom
                 <option value="">No project</option>
                 {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </Select>
+              {draft.projectId ? <Link to={`/projects/${draft.projectId}`} className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"><ExternalLink size={11} />Open project</Link> : null}
             </div>
             <div>
               <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Objective</label>
@@ -156,6 +159,7 @@ export function TaskDetailPanel({ task, projects, objectives, categories, custom
                 <option value="">No objective</option>
                 {objectives.map((o) => <option key={o.id} value={o.id}>{o.title}</option>)}
               </Select>
+              {draft.objectiveId ? <Link to={`/objectives/${draft.objectiveId}`} className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"><ExternalLink size={11} />Open objective</Link> : null}
             </div>
             <div>
               <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Category</label>

@@ -5,6 +5,20 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath } from 'node:url'
 
 export default defineConfig({
+  build: {
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) return 'charts'
+          if (id.includes('react-router') || id.includes('@remix-run')) return 'router'
+          if (id.includes('react-dom') || id.includes('/react/')) return 'react'
+          if (id.includes('dexie')) return 'dexie'
+        },
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

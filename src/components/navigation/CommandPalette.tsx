@@ -34,8 +34,12 @@ export function CommandPalette() {
   const baseItems = useMemo<Result[]>(() => [
     ...MODULES.map((m) => ({ id: `m-${m.id}`, label: m.label, hint: 'Module', icon: m.icon, action: () => navigate(m.route) })),
     { id: 'new-task', label: 'New task', hint: 'Create', icon: 'Plus', action: () => navigate('/tasks?new=1') },
+    { id: 'new-project', label: 'New project', hint: 'Create', icon: 'FolderPlus', action: () => navigate('/projects?new=1') },
+    { id: 'new-habit', label: 'New habit', hint: 'Create', icon: 'Flame', action: () => navigate('/habits?new=1') },
+    { id: 'new-objective', label: 'New objective', hint: 'Create', icon: 'Target', action: () => navigate('/objectives?new=1') },
     { id: 'new-journal', label: 'New journal entry', hint: 'Create', icon: 'PenLine', action: () => navigate('/journal?new=1') },
     { id: 'new-note', label: 'New note', hint: 'Create', icon: 'StickyNote', action: () => navigate('/knowledge?new=1') },
+    { id: 'new-tx', label: 'New transaction', hint: 'Create', icon: 'Wallet', action: () => navigate('/finance?new=1') },
     { id: 'sys-search', label: 'Search', hint: 'System', icon: 'Search', action: () => navigate('/search') },
     { id: 'sys-activity', label: 'Activity', hint: 'System', icon: 'History', action: () => navigate('/activity') },
     { id: 'sys-spaces', label: 'Spaces', hint: 'System', icon: 'Boxes', action: () => navigate('/spaces') },
@@ -57,6 +61,7 @@ export function CommandPalette() {
         ...r.objectives.map((o) => ({ id: `obj-${o.id}`, label: o.title, hint: 'Objective', icon: 'Target', action: () => navigate(`/objectives/${o.id}`) })),
         ...r.journal.map((j) => ({ id: `journal-${j.id}`, label: j.title || j.date, hint: 'Journal', icon: 'BookOpen', action: () => navigate(`/journal/${j.id}`) })),
         ...r.notes.map((n) => ({ id: `note-${n.id}`, label: n.title, hint: 'Note', icon: 'Library', action: () => navigate(`/knowledge/${n.id}`) })),
+        ...r.bookmarks.map((b) => ({ id: `bm-${b.id}`, label: b.title, hint: 'Bookmark', icon: 'Bookmark', action: () => navigate(`/knowledge?bookmark=${b.id}`) })),
       ]
       setResults(found)
     }
