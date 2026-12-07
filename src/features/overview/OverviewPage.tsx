@@ -307,9 +307,9 @@ export function OverviewPage() {
 
 function SummaryCard({ label, value, note }: { label: string; value: string; note: string }) {
   return (
-    <div className="rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-4">
+    <div className="rounded-[16px] bg-[rgba(255,255,255,0.035)] border border-[rgba(255,255,255,0.05)] px-4 py-4">
       <div className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">{label}</div>
-      <div className="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-[var(--text)] tabular-nums">{value}</div>
+      <div className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-[var(--text)] tabular-nums">{value}</div>
       <div className="mt-1 text-[12px] text-[var(--text-muted)]">{note}</div>
     </div>
   )

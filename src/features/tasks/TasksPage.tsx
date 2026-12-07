@@ -234,9 +234,9 @@ export function TasksPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex w-full sm:w-auto items-center gap-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-1">
+          <div className="flex w-full sm:w-auto items-center gap-1 rounded-[10px] bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.05)] p-1">
             {([['list', LayoutList, 'List'], ['board', KanbanSquare, 'Board'], ['calendar', Calendar, 'Calendar']] as const).map(([id, Icon, label]) => (
-              <button key={id} onClick={() => setView(id)} className={cn('inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-[6px] px-3 py-2 sm:py-1.5 text-[12px]', view === id ? 'bg-[var(--surface)] text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>
+              <button key={id} onClick={() => setView(id)} className={cn('inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-[8px] px-3 py-2 sm:py-1.5 text-[12px] font-medium transition-colors', view === id ? 'bg-[rgba(255,255,255,0.1)] text-[var(--text)] shadow-sm' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>
                 <Icon size={14} />{label}
               </button>
             ))}

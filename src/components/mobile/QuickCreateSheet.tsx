@@ -92,29 +92,29 @@ export function QuickCreateSheet({ open, onClose }: { open: boolean; onClose: ()
 
   return (
     <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Quick create">
-      <button className="absolute inset-0 bg-black/55" aria-label="Close" onClick={onClose} />
-      <div className="absolute inset-x-0 bottom-0 rounded-t-[18px] border-t border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lg)]" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
-        <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-[rgba(255,255,255,0.14)]" />
+      <button className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" aria-label="Close" onClick={onClose} />
+      <div className="absolute inset-x-0 bottom-0 rounded-t-[24px] border-t border-[rgba(255,255,255,0.08)] bg-[#17191D] shadow-[0_-20px_60px_rgba(0,0,0,0.45)]" style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 16px)' }}>
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[rgba(255,255,255,0.16)]" />
         <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
           <div>
-            <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--text)]">{kind ? ACTIONS.find((a) => a.id === kind)?.label : 'Quick create'}</h2>
-            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">{kind ? 'Keep it simple. You can add details later.' : 'Capture something without losing your place.'}</p>
+            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--text)]">{kind ? ACTIONS.find((a) => a.id === kind)?.label : 'Quick create'}</h2>
+            <p className="mt-1 text-[13px] leading-5 text-[var(--text-secondary)]">{kind ? 'Keep it simple. You can add details later.' : 'Capture something without losing your place.'}</p>
           </div>
-          <button onClick={onClose} className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" aria-label="Close">
+          <button onClick={onClose} className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(255,255,255,0.06)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" aria-label="Close">
             <X size={18} />
           </button>
         </div>
 
         <div className="max-h-[72vh] overflow-y-auto px-5 pb-5">
           {!kind ? (
-            <div className="space-y-2">
-              {ACTIONS.map((action) => {
+            <div className="overflow-hidden rounded-[16px] border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.03)]">
+              {ACTIONS.map((action, idx) => {
                 const Icon = action.icon
                 return (
-                  <button key={action.id} onClick={() => setKind(action.id)} className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--border-subtle)] bg-[rgba(255,255,255,0.01)] px-4 py-3.5 text-left hover:bg-[var(--surface-hover)]">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[rgba(255,255,255,0.03)] text-[var(--text-muted)]"><Icon size={17} /></div>
+                  <button key={action.id} onClick={() => { try { navigator.vibrate?.(10) } catch {}; setKind(action.id) }} className={cn("flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-[rgba(255,255,255,0.04)] active:bg-[rgba(255,255,255,0.06)]", idx > 0 && "border-t border-[rgba(255,255,255,0.06)]")}>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(255,255,255,0.05)] text-[var(--text-secondary)]"><Icon size={18} /></div>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[14px] font-medium text-[var(--text)]">{action.label}</div>
+                      <div className="text-[15px] font-medium text-[var(--text)]">{action.label}</div>
                       <div className="mt-0.5 text-[12px] text-[var(--text-muted)]">{action.hint}</div>
                     </div>
                   </button>

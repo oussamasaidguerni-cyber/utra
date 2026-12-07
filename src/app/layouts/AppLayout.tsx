@@ -39,12 +39,12 @@ export function AppLayout() {
       <ConfirmDialogHost />
       <QuickCreateSheet open={quickCreateOpen} onClose={() => setQuickCreateOpen(false)} />
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex h-[56px] items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[rgba(11,12,14,0.9)] px-4 backdrop-blur-md md:h-[60px] md:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-30 flex min-h-[56px] items-center justify-between gap-3 border-b border-[rgba(255,255,255,0.06)] bg-[rgba(11,12,14,0.84)] px-4 backdrop-blur-xl md:h-[60px] md:px-6" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+          <div className="flex min-w-0 items-center gap-3 py-2 md:py-0">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
                 <span className="truncate">{activeSpace?.name ?? 'Workspace'}</span>
-                <span className="text-[var(--border)]">/</span>
+                <span className="text-[rgba(255,255,255,0.12)]">/</span>
                 <span className="truncate text-[var(--text-secondary)]">{title}</span>
               </div>
             </div>
