@@ -78,7 +78,7 @@ export function SearchPage() {
   }
 
   const Section = ({ title, children, count }: { title: string; children: React.ReactNode; count: number }) => count === 0 ? null : (
-    <section className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+    <section className="rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 sm:p-5">
       <h2 className="text-[14px] font-medium text-[var(--text)]">{title} <span className="font-normal text-[var(--text-muted)]">({count})</span></h2>
       <div className="mt-3 space-y-2">{children}</div>
     </section>
@@ -92,7 +92,7 @@ export function SearchPage() {
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {TYPES.map((type) => (
-          <button key={type} onClick={() => setEnabled((p) => ({ ...p, [type]: !p[type] }))} className={cn('rounded-[6px] border px-2.5 py-1.5 text-[12px] capitalize', enabled[type] ? 'border-[#7A808A] bg-[var(--surface-hover)] text-[var(--text)]' : 'border-[var(--border-subtle)] text-[var(--text-muted)]')}>
+          <button key={type} onClick={() => setEnabled((p) => ({ ...p, [type]: !p[type] }))} className={cn('rounded-[8px] border px-3 py-2 text-[12px] capitalize min-h-[36px]', enabled[type] ? 'border-[#7A808A] bg-[var(--surface-hover)] text-[var(--text)]' : 'border-[var(--border-subtle)] text-[var(--text-muted)]')}>
             {type}
           </button>
         ))}
@@ -145,25 +145,25 @@ export function SearchPage() {
       ) : (
         <div className="space-y-4">
           {enabled.tasks && <Section title="Tasks" count={filtered.tasks.length}>
-            {filtered.tasks.map((t) => <Link key={t.id} to={`/tasks/${t.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{t.title}</span><span className="text-[11px] text-[var(--text-muted)]">{t.status.replace('_', ' ')}</span></Link>)}
+            {filtered.tasks.map((t) => <Link key={t.id} to={`/tasks/${t.id}`} className="block rounded-[8px] border border-[var(--border-subtle)] px-3 py-3 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{t.title}</span><span className="text-[11px] text-[var(--text-muted)]">{t.status.replace('_', ' ')}</span></Link>)}
           </Section>}
           {enabled.projects && <Section title="Projects" count={filtered.projects.length}>
-            {filtered.projects.map((p) => <Link key={p.id} to={`/projects/${p.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{p.name}</span><span className="text-[11px] text-[var(--text-muted)]">{p.status}</span></Link>)}
+            {filtered.projects.map((p) => <Link key={p.id} to={`/projects/${p.id}`} className="block rounded-[8px] border border-[var(--border-subtle)] px-3 py-3 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{p.name}</span><span className="text-[11px] text-[var(--text-muted)]">{p.status}</span></Link>)}
           </Section>}
           {enabled.habits && <Section title="Habits" count={filtered.habits.length}>
-            {filtered.habits.map((h) => <Link key={h.id} to={`/habits?habit=${h.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{h.name}</Link>)}
+            {filtered.habits.map((h) => <Link key={h.id} to={`/habits?habit=${h.id}`} className="block rounded-[8px] border border-[var(--border-subtle)] px-3 py-3 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{h.name}</Link>)}
           </Section>}
           {enabled.objectives && <Section title="Objectives" count={filtered.objectives.length}>
-            {filtered.objectives.map((o) => <Link key={o.id} to={`/objectives/${o.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{o.title}</span><span className="text-[11px] text-[var(--text-muted)]">{o.status}</span></Link>)}
+            {filtered.objectives.map((o) => <Link key={o.id} to={`/objectives/${o.id}`} className="block rounded-[8px] border border-[var(--border-subtle)] px-3 py-3 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{o.title}</span><span className="text-[11px] text-[var(--text-muted)]">{o.status}</span></Link>)}
           </Section>}
           {enabled.journal && <Section title="Journal" count={filtered.journal.length}>
-            {filtered.journal.map((j) => <Link key={j.id} to={`/journal/${j.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{j.title || j.date}</Link>)}
+            {filtered.journal.map((j) => <Link key={j.id} to={`/journal/${j.id}`} className="block rounded-[8px] border border-[var(--border-subtle)] px-3 py-3 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{j.title || j.date}</Link>)}
           </Section>}
           {enabled.notes && <Section title="Notes" count={filtered.notes.length}>
-            {filtered.notes.map((n) => <Link key={n.id} to={`/knowledge/${n.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{n.title}</Link>)}
+            {filtered.notes.map((n) => <Link key={n.id} to={`/knowledge/${n.id}`} className="block rounded-[8px] border border-[var(--border-subtle)] px-3 py-3 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]">{n.title}</Link>)}
           </Section>}
           {enabled.bookmarks && <Section title="Bookmarks" count={filtered.bookmarks.length}>
-            {filtered.bookmarks.map((b) => <Link key={b.id} to={`/knowledge?bookmark=${b.id}`} className="block rounded-[6px] border border-[var(--border-subtle)] px-3 py-2 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{b.title}</span><span className="text-[11px] text-[var(--text-muted)] truncate">{b.url}</span></Link>)}
+            {filtered.bookmarks.map((b) => <Link key={b.id} to={`/knowledge?bookmark=${b.id}`} className="block rounded-[8px] border border-[var(--border-subtle)] px-3 py-3 text-[13px] text-[var(--text)] hover:bg-[var(--surface)]"><span className="mr-2">{b.title}</span><span className="text-[11px] text-[var(--text-muted)] truncate">{b.url}</span></Link>)}
           </Section>}
         </div>
       )}

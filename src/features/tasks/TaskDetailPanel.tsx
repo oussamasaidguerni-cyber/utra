@@ -88,22 +88,22 @@ export function TaskDetailPanel({ task, projects, objectives, categories, custom
   const doneCount = subtaskItems.filter((s) => s.status === 'done').length
 
   return (
-    <div className="fixed inset-0 z-40">
+    <div className="fixed inset-0 z-50">
       <button className="absolute inset-0 bg-black/45" aria-label="Close task details" onClick={onClose} />
-      <aside className="absolute inset-y-0 right-0 w-full max-w-[680px] border-l border-[var(--border)] bg-[var(--bg-secondary)] shadow-[var(--shadow-lg)] overflow-y-auto">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[rgba(16,18,22,0.94)] px-5 py-4 backdrop-blur">
+      <aside className="absolute inset-0 md:inset-y-0 md:left-auto md:right-0 md:w-full md:max-w-[680px] border-l-0 md:border-l border-[var(--border)] bg-[var(--bg-secondary)] shadow-[var(--shadow-lg)] overflow-y-auto">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[rgba(16,18,22,0.96)] px-4 md:px-5 py-4 backdrop-blur" style={{ paddingTop: 'max(env(safe-area-inset-top), 16px)' }}>
           <div className="min-w-0">
             <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Task details</p>
             <p className="mt-1 text-[12px] text-[var(--text-muted)] truncate">{task.id}</p>
           </div>
           <div className="flex items-center gap-2">
-            <Link to={`/tasks/${task.id}`} className="hidden sm:inline-flex items-center gap-1.5 rounded-[6px] px-2 py-1.5 text-[12px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"><ExternalLink size={13} />Open page</Link>
-            <Button variant="danger" size="sm" onClick={() => void deleteTask()}><Trash2 size={14} />Delete</Button>
+            <Link to={`/tasks/${task.id}`} className="inline-flex items-center gap-1.5 rounded-[6px] px-2 py-1.5 text-[12px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"><ExternalLink size={13} /><span className="hidden sm:inline">Open page</span></Link>
+            <Button variant="danger" size="sm" onClick={() => void deleteTask()}><Trash2 size={14} /><span className="hidden sm:inline">Delete</span></Button>
             <button onClick={onClose} className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Close"><X size={18} /></button>
           </div>
         </div>
 
-        <div className="space-y-6 px-5 py-5">
+        <div className="space-y-6 px-4 md:px-5 py-5 pb-[calc(24px+env(safe-area-inset-bottom))]">
           <div>
             <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Title</label>
             <Input

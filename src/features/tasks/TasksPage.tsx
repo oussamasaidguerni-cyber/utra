@@ -81,6 +81,7 @@ export function TasksPage() {
   const [editFieldName, setEditFieldName] = useState('')
   const [editFieldType, setEditFieldType] = useState<CustomFieldType>('text')
   const [editFieldOptions, setEditFieldOptions] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
 
   useEffect(() => {
@@ -193,45 +194,66 @@ export function TasksPage() {
   const projectName = (id?: string) => (projects ?? []).find((p) => p.id === id)?.name
   const categoryName = (id?: string) => (categories ?? []).find((c) => c.id === id)?.name
 
+  const activeFilterCount = [statusFilter !== 'all', priorityFilter !== 'all', projectFilter !== 'all', categoryFilter !== 'all', sortBy !== 'due'].filter(Boolean).length
+
   return (
     <div>
       <PageHeader
         eyebrow="Workspace"
         title="Tasks"
         subtitle="Capture, prioritize, and complete work with clarity."
-        actions={<div className="flex gap-2"><Button variant="secondary" onClick={() => setManageOpen(true)}><SlidersHorizontal size={15} />Fields & categories</Button><Button variant="primary" onClick={() => setOpen(true)}><Plus size={15} />New task</Button></div>}
+        actions={
+          <div className="flex w-full sm:w-auto gap-2">
+            <Button variant="secondary" onClick={() => setManageOpen(true)} className="flex-1 sm:flex-none"><SlidersHorizontal size={15} /><span className="sm:inline">Manage</span></Button>
+            <Button variant="primary" onClick={() => setOpen(true)} className="flex-1 sm:flex-none"><Plus size={15} />New task</Button>
+          </div>
+        }
       />
 
       <div className="mb-4 flex flex-col gap-3">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="flex items-center gap-2">
           <div className="flex-1"><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tasks..." /></div>
-          <div className="flex flex-wrap gap-2">
-            <div className="w-[150px]"><Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}><option value="all">All statuses</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></Select></div>
-            <div className="w-[140px]"><Select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value as any)}><option value="all">All priorities</option>{priorities.map((p) => <option key={p} value={p}>{p}</option>)}</Select></div>
-            <div className="w-[170px]"><Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}><option value="all">All projects</option>{(projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></div>
-            <div className="w-[160px]"><Select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}><option value="all">All categories</option>{(categories ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></div>
-            <div className="w-[140px]"><Select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)}><option value="due">Sort: Due date</option><option value="priority">Sort: Priority</option><option value="created">Sort: Created</option></Select></div>
+          <button
+            onClick={() => setFiltersOpen((v) => !v)}
+            className={cn('md:hidden inline-flex h-10 items-center gap-2 rounded-[8px] border px-3 text-[12px]', activeFilterCount > 0 ? 'border-[#7A808A] bg-[var(--surface-hover)] text-[var(--text)]' : 'border-[var(--border-subtle)] text-[var(--text-muted)]')}
+            aria-expanded={filtersOpen}
+            aria-label="Toggle filters"
+          >
+            <SlidersHorizontal size={14} />{activeFilterCount > 0 ? activeFilterCount : 'Filter'}
+          </button>
+        </div>
+
+        <div className={cn('flex flex-col gap-3 lg:flex-row lg:items-center', filtersOpen ? 'flex' : 'hidden md:flex')}>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <div className="sm:w-[150px]"><Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as any)}><option value="all">All statuses</option><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></Select></div>
+            <div className="sm:w-[140px]"><Select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value as any)}><option value="all">All priorities</option>{priorities.map((p) => <option key={p} value={p}>{p}</option>)}</Select></div>
+            <div className="sm:w-[170px]"><Select value={projectFilter} onChange={(e) => setProjectFilter(e.target.value)}><option value="all">All projects</option>{(projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></div>
+            <div className="sm:w-[160px]"><Select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}><option value="all">All categories</option>{(categories ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></div>
+            <div className="col-span-2 sm:col-span-1 sm:w-[140px]"><Select value={sortBy} onChange={(e) => setSortBy(e.target.value as any)}><option value="due">Sort: Due date</option><option value="priority">Sort: Priority</option><option value="created">Sort: Created</option></Select></div>
           </div>
         </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-1">
+          <div className="flex w-full sm:w-auto items-center gap-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-1">
             {([['list', LayoutList, 'List'], ['board', KanbanSquare, 'Board'], ['calendar', Calendar, 'Calendar']] as const).map(([id, Icon, label]) => (
-              <button key={id} onClick={() => setView(id)} className={cn('inline-flex items-center gap-2 rounded-[6px] px-3 py-1.5 text-[12px]', view === id ? 'bg-[var(--surface)] text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>
+              <button key={id} onClick={() => setView(id)} className={cn('inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-[6px] px-3 py-2 sm:py-1.5 text-[12px]', view === id ? 'bg-[var(--surface)] text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]')}>
                 <Icon size={14} />{label}
               </button>
             ))}
           </div>
           {selectedIds.size > 0 && view === 'list' && (
-            <div className="flex flex-wrap items-center gap-2 text-[12px]">
-              <span className="text-[var(--text-muted)]">{selectedIds.size} selected</span>
+            <div className="flex w-full flex-wrap items-center gap-2 text-[12px] rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2">
+              <span className="text-[var(--text-muted)] px-1">{selectedIds.size} selected</span>
               <Select value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as TaskStatus)} className="w-[130px] h-8"><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></Select>
               <Button size="sm" variant="secondary" onClick={() => void bulkApply({ status: bulkStatus })}>Apply status</Button>
               <Select value={bulkPriority} onChange={(e) => setBulkPriority(e.target.value as Priority)} className="w-[120px] h-8">{priorities.map((p) => <option key={p} value={p}>{p}</option>)}</Select>
               <Button size="sm" variant="secondary" onClick={() => void bulkApply({ priority: bulkPriority })}>Apply priority</Button>
-              <Select value={bulkCategory} onChange={(e) => setBulkCategory(e.target.value)} className="w-[150px] h-8"><option value="">No category</option>{(categories ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
-              <Button size="sm" variant="secondary" onClick={() => void bulkApply({ categoryId: bulkCategory || undefined })}>Apply category</Button>
-              <Input value={bulkTag} onChange={(e) => setBulkTag(e.target.value)} placeholder="Tag" className="w-[120px] h-8" />
-              <Button size="sm" variant="secondary" onClick={() => void bulkAddTag()} disabled={!bulkTag.trim()}><Tag size={13} />Add tag</Button>
+              <div className="hidden md:contents">
+                <Select value={bulkCategory} onChange={(e) => setBulkCategory(e.target.value)} className="w-[150px] h-8"><option value="">No category</option>{(categories ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
+                <Button size="sm" variant="secondary" onClick={() => void bulkApply({ categoryId: bulkCategory || undefined })}>Apply category</Button>
+                <Input value={bulkTag} onChange={(e) => setBulkTag(e.target.value)} placeholder="Tag" className="w-[120px] h-8" />
+                <Button size="sm" variant="secondary" onClick={() => void bulkAddTag()} disabled={!bulkTag.trim()}><Tag size={13} />Add tag</Button>
+              </div>
               <Button size="sm" variant="danger" onClick={() => void bulkDelete()}>Delete</Button>
             </div>
           )}
@@ -251,16 +273,19 @@ export function TasksPage() {
               {filtered.map((task) => {
                 const overdue = isOverdue(task)
                 return (
-                  <li key={task.id} className="grid grid-cols-[36px_36px_minmax(0,1fr)_44px] items-start gap-3 px-4 py-3 md:grid-cols-[36px_36px_minmax(0,1fr)_140px_120px_120px_140px_120px_44px] md:items-center hover:bg-[rgba(255,255,255,0.01)]">
-                    <div className="pt-0.5 md:pt-0"><input type="checkbox" checked={selectedIds.has(task.id)} onChange={() => toggleSelect(task.id)} className="accent-[#D6D9DE]" /></div>
-                    <button onClick={() => void toggle(task)} className="mt-0.5 md:mt-0 text-[var(--text-muted)] hover:text-[var(--text)]" aria-label="Toggle task">
-                      {task.status === 'done' ? <CheckCircle2 size={18} className="text-[#A9D2B2]" /> : <Circle size={18} />}
+                  <li key={task.id} className="grid grid-cols-[32px_minmax(0,1fr)_40px] items-start gap-2 px-3 py-3 sm:px-4 sm:gap-3 md:grid-cols-[36px_36px_minmax(0,1fr)_140px_120px_120px_140px_120px_44px] md:items-center hover:bg-[rgba(255,255,255,0.01)]">
+                    <div className="hidden md:block pt-0.5 md:pt-0"><input type="checkbox" checked={selectedIds.has(task.id)} onChange={() => toggleSelect(task.id)} className="accent-[#D6D9DE]" /></div>
+                    <button onClick={() => void toggle(task)} className="mt-0.5 md:mt-0 inline-flex h-8 w-8 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]" aria-label="Toggle task">
+                      {task.status === 'done' ? <CheckCircle2 size={20} className="text-[#A9D2B2]" /> : <Circle size={20} />}
                     </button>
-                    <button className="min-w-0 text-left" onClick={() => setSelectedTaskId(task.id)}>
-                      <p className={cn('text-[14px] text-[var(--text)] truncate', task.status === 'done' && 'text-[var(--text-muted)] line-through decoration-[rgba(255,255,255,0.15)]')}>{task.title}</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                        {task.startDate ? <span>Start {formatDateMedium(task.startDate)}</span> : null}
-                        {task.description ? <span className="truncate max-w-[260px]">{task.description}</span> : null}
+                    <button className="min-w-0 text-left py-0.5" onClick={() => setSelectedTaskId(task.id)}>
+                      <p className={cn('text-[14px] leading-6 text-[var(--text)]', task.status === 'done' && 'text-[var(--text-muted)] line-through decoration-[rgba(255,255,255,0.15)]')}>{task.title}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--text-muted)]">
+                        <span className={cn('md:hidden capitalize', task.priority === 'urgent' ? 'text-[#E7A0A0]' : task.priority === 'high' ? 'text-[#E3C98F]' : 'text-[var(--text-muted)]')}>{task.priority}</span>
+                        {task.dueDate ? <span className={cn('md:hidden', overdue ? 'text-[#E7A0A0]' : 'text-[var(--text-muted)]')}>{formatDateMedium(task.dueDate)}</span> : null}
+                        {projectName(task.projectId) ? <span className="md:hidden truncate max-w-[140px]">{projectName(task.projectId)}</span> : null}
+                        {task.startDate ? <span className="hidden md:inline">Start {formatDateMedium(task.startDate)}</span> : null}
+                        {task.description ? <span className="hidden md:inline truncate max-w-[260px]">{task.description}</span> : null}
                         {(task.tags ?? []).slice(0,2).map((t) => <Badge key={t}>{t}</Badge>)}
                       </div>
                     </button>
@@ -273,7 +298,9 @@ export function TasksPage() {
                     <div className="hidden md:block text-[12px]">{task.dueDate ? <span className={cn(overdue ? 'text-[#E7A0A0]' : 'text-[var(--text-secondary)]')}>{formatDateMedium(task.dueDate)}</span> : <span className="text-[var(--text-muted)]">—</span>}</div>
                     <div className="hidden md:block text-[12px] text-[var(--text-secondary)] truncate">{projectName(task.projectId) ?? <span className="text-[var(--text-muted)]">—</span>}</div>
                     <div className="hidden md:block text-[12px] text-[var(--text-secondary)] truncate">{categoryName(task.categoryId) ?? <span className="text-[var(--text-muted)]">—</span>}</div>
-                    <button onClick={() => void remove(task)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete task"><Trash2 size={15} /></button>
+                    <div className="flex items-start justify-end">
+                      <button onClick={() => void remove(task)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete task"><Trash2 size={15} /></button>
+                    </div>
                   </li>
                 )
               })}
@@ -283,11 +310,11 @@ export function TasksPage() {
       )}
 
       {view === 'board' && (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory md:grid md:grid-cols-3 md:overflow-visible">
           {(['todo', 'in_progress', 'done'] as TaskStatus[]).map((status) => {
             const col = filtered.filter((t) => t.status === status)
             return (
-              <div key={status} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] min-h-[320px]"
+              <div key={status} className="min-w-[82vw] snap-start rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] min-h-[320px] sm:min-w-[320px] md:min-w-0"
                 onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move' }}
                 onDrop={(e) => { e.preventDefault(); const id = dragTaskId || e.dataTransfer.getData('text/plain'); const task = (tasks ?? []).find((t) => t.id === id); if (task && task.status !== status) { void setStatus(task, status) } setDragTaskId(null) }}>
                 <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
@@ -325,7 +352,7 @@ export function TasksPage() {
 
       {view === 'calendar' && (
         <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
+          <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-[15px] font-medium text-[var(--text)]">{monthCursor.toLocaleString(undefined, { month: 'long', year: 'numeric' })}</h2>
               <p className="text-[12px] text-[var(--text-muted)]">Tasks shown by due date.</p>
@@ -336,6 +363,8 @@ export function TasksPage() {
               <Button size="sm" variant="ghost" onClick={() => setMonthCursor(new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1))}><ChevronRight size={14} /></Button>
             </div>
           </div>
+          <div className="overflow-x-auto">
+            <div className="min-w-[640px]">
           <div className="grid grid-cols-7 border-b border-[var(--border-subtle)]">
             {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d) => <div key={d} className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">{d}</div>)}
           </div>
@@ -359,6 +388,8 @@ export function TasksPage() {
                 </div>
               )
             })}
+          </div>
+            </div>
           </div>
         </div>
       )}

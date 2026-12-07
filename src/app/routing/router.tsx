@@ -18,6 +18,8 @@ const SpacesPage = lazy(() => import('@/features/spaces/SpacesPage').then((m) =>
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const ActivityPage = lazy(() => import('@/features/activity/ActivityPage').then((m) => ({ default: m.ActivityPage })))
 const SearchPage = lazy(() => import('@/features/search/SearchPage').then((m) => ({ default: m.SearchPage })))
+const MorePage = lazy(() => import('@/features/more/MorePage').then((m) => ({ default: m.MorePage })))
+const ProgressPage = lazy(() => import('@/features/progress/ProgressPage').then((m) => ({ default: m.ProgressPage })))
 
 function PageFallback() {
   return (
@@ -51,6 +53,8 @@ export const router = createBrowserRouter([
       { path: 'spaces', element: <S><SpacesPage /></S> },
       { path: 'search', element: <S><SearchPage /></S> },
       { path: 'activity', element: <S><ActivityPage /></S> },
+      { path: 'more', element: <S><MorePage /></S> },
+      { path: 'progress', element: <S><ProgressPage /></S> },
       { path: 'settings', element: <S><SettingsPage /></S> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],

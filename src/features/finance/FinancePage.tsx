@@ -501,14 +501,14 @@ export function FinancePage() {
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="w-[120px]">
+        <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
+          <div className="w-[calc(50%-4px)] sm:w-[120px]">
             <Select value={currency} onChange={(e) => setCurrencyOverride(e.target.value)} aria-label="Display currency">
               {currencies.map((item) => <option key={item} value={item}>{item}</option>)}
             </Select>
           </div>
           {tab === 'overview' ? (
-            <div className="w-[180px]">
+            <div className="w-[calc(50%-4px)] sm:w-[180px]">
               <Input type="month" value={month} onChange={(e) => setMonth(e.target.value || todayISO().slice(0, 7))} aria-label="Summary month" />
             </div>
           ) : null}

@@ -154,32 +154,32 @@ export function HabitsPage() {
                       <span>Target: <span className="text-[var(--text-secondary)]">{targetVal}{habit.unit ? ` ${habit.unit}` : ''}</span></span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                     {habit.type !== 'binary' ? (
                       <div className="flex items-center gap-2">
-                        <Input type="number" min={0} value={String(todayVal)} onChange={(e) => void mark(habit.id, Number(e.target.value))} className="w-24 h-8" />
+                        <Input type="number" min={0} value={String(todayVal)} onChange={(e) => void mark(habit.id, Number(e.target.value))} className="w-24 h-9" />
                         <span className="text-[12px] text-[var(--text-muted)] tabular-nums">/ {targetVal}{habit.unit ? ` ${habit.unit}` : ''}</span>
                       </div>
                     ) : (
-                      <button onClick={() => void mark(habit.id, doneToday || skippedToday ? 0 : 1)} className={cn('inline-flex items-center gap-2 rounded-[6px] border px-3 py-2 text-[12px]', doneToday ? 'border-[#7FB08A] bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
+                      <button onClick={() => void mark(habit.id, doneToday || skippedToday ? 0 : 1)} className={cn('inline-flex min-h-[40px] items-center gap-2 rounded-[8px] border px-3 py-2 text-[12px]', doneToday ? 'border-[#7FB08A] bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
                         <Check size={14} />{doneToday ? 'Done today' : 'Mark today'}
                       </button>
                     )}
-                    <button onClick={() => void skipToday(habit.id)} className={cn('inline-flex items-center gap-2 rounded-[6px] border px-3 py-2 text-[12px]', skippedToday ? 'border-[rgba(201,176,122,0.5)] bg-[rgba(201,176,122,0.1)] text-[#C9B07A]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
-                      <SkipForward size={14} />{skippedToday ? 'Skipped' : 'Skip day'}
+                    <button onClick={() => void skipToday(habit.id)} className={cn('inline-flex min-h-[40px] items-center gap-2 rounded-[8px] border px-3 py-2 text-[12px]', skippedToday ? 'border-[rgba(201,176,122,0.5)] bg-[rgba(201,176,122,0.1)] text-[#C9B07A]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
+                      <SkipForward size={14} />{skippedToday ? 'Skipped' : 'Skip'}
                     </button>
                     {todayEntry ? (
-                      <button onClick={() => void clearToday(habit.id)} className="inline-flex items-center gap-1 rounded-[6px] px-2 py-2 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]" title="Clear today's record">
+                      <button onClick={() => void clearToday(habit.id)} className="inline-flex min-h-[40px] items-center gap-1 rounded-[8px] px-2 py-2 text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]" title="Clear today's record">
                         <RotateCcw size={13} />Clear
                       </button>
                     ) : null}
-                    <Button size="sm" variant="ghost" onClick={() => setExpandedHabitId(expanded ? null : habit.id)}>{expanded ? 'Hide calendar' : 'Calendar'}</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setExpandedHabitId(expanded ? null : habit.id)}>{expanded ? 'Hide' : 'History'}</Button>
                   </div>
                 </div>
 
                 <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
                   <p className="mb-2 text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Last 7 days</p>
-                  <div className="grid grid-cols-7 gap-2">
+                  <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
                     {last7.map((date) => {
                       const status = getHabitDayStatus(habit, habitEntries, date, todayISO())
                       const isToday = date === todayISO()
@@ -276,7 +276,7 @@ export function HabitsPage() {
                         </div>
                       ) : null}
                     </div>
-                    <div className="flex items-center justify-between gap-3 mb-3">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-3">
                       <div>
                         <p className="text-[13px] font-medium text-[var(--text)]">{monthCursor.toLocaleString(undefined, { month: 'long', year: 'numeric' })}</p>
                         <p className="text-[11px] text-[var(--text-muted)]">Historical view uses the schedule that applied on each day.</p>
@@ -286,7 +286,8 @@ export function HabitsPage() {
                         <Button size="sm" variant="ghost" onClick={() => setMonthCursor(new Date(monthCursor.getFullYear(), monthCursor.getMonth() + 1, 1))}><ChevronRight size={14} /></Button>
                       </div>
                     </div>
-                    <div className="grid grid-cols-7 gap-1">
+                    <div className="overflow-x-auto">
+                    <div className="grid grid-cols-7 gap-1 min-w-[560px]">
                       {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d) => <div key={d} className="px-1 py-1 text-center text-[10px] text-[var(--text-muted)]">{d}</div>)}
                       {monthDays(monthCursor.getFullYear(), monthCursor.getMonth()).map((day, i) => {
                         const iso = toISODate(day)
@@ -311,6 +312,7 @@ export function HabitsPage() {
                           </div>
                         )
                       })}
+                    </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-[var(--text-muted)]">
                       <span><span className="text-[#A9D2B2]">●</span> Completed</span>

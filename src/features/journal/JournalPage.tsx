@@ -290,12 +290,12 @@ export function JournalPage() {
         <section className="min-h-[420px] rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)]">
           {editorOpen ? (
             <div>
-              <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-4 sm:px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <CalendarDays size={14} className="text-[var(--text-muted)]" />
-                    <Input type="date" value={form.date} onChange={(e) => update({ date: e.target.value })} className="h-8 w-[150px]" />
-                    <Select value={form.kind} onChange={(e) => update({ kind: e.target.value as 'daily' | 'freeform' })} className="h-8 w-[130px]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CalendarDays size={14} className="text-[var(--text-muted)] shrink-0" />
+                    <Input type="date" value={form.date} onChange={(e) => update({ date: e.target.value })} className="h-9 w-[150px] max-w-full" />
+                    <Select value={form.kind} onChange={(e) => update({ kind: e.target.value as 'daily' | 'freeform' })} className="h-9 w-[140px] max-w-full">
                       <option value="daily">Daily entry</option>
                       <option value="freeform">Freeform</option>
                     </Select>
@@ -305,17 +305,17 @@ export function JournalPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-[var(--text-muted)]">{saving ? 'Saving…' : dirty ? 'Unsaved changes' : savedAt ? 'Saved' : 'Autosaves locally'}</span>
                   <Button size="sm" variant="secondary" onClick={() => void saveNow()} disabled={saving || !dirty}><Save size={13} />Save</Button>
-                  {activeId ? <button onClick={() => { const entry = items.find((item) => item.id === activeId); if (entry) void remove(entry) }} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete entry"><Trash2 size={15} /></button> : null}
+                  {activeId ? <button onClick={() => { const entry = items.find((item) => item.id === activeId); if (entry) void remove(entry) }} className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete entry"><Trash2 size={15} /></button> : null}
                 </div>
               </div>
 
-              <div className="px-5 py-5">
+              <div className="px-4 sm:px-5 py-5">
                 <TextArea
                   value={form.content}
                   onChange={(e) => update({ content: e.target.value })}
                   onBlur={() => { if (dirty) void saveNow() }}
                   placeholder="Write freely. Your entry is saved locally as you go."
-                  className="min-h-[320px] resize-y border-0 bg-transparent px-0 text-[15px] leading-8 shadow-none focus:ring-0"
+                  className="min-h-[240px] sm:min-h-[320px] resize-y border-0 bg-transparent px-0 text-[15px] leading-8 shadow-none focus:ring-0"
                 />
 
                 <div className="mt-6 grid gap-4 border-t border-[var(--border-subtle)] pt-5 sm:grid-cols-2">
