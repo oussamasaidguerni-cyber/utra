@@ -31,8 +31,8 @@ function greeting() {
 }
 
 const priorityTone: Record<Priority, string> = {
-  urgent: 'text-[#E7A0A0]',
-  high: 'text-[#D8C28A]',
+  urgent: 'text-[#D89A9A]',
+  high: 'text-[var(--warn)]',
   medium: 'text-[var(--text-secondary)]',
   low: 'text-[var(--text-muted)]',
 }
@@ -189,13 +189,13 @@ export function OverviewPage() {
             ) : priorities.map((task, idx) => (
               <div key={task.id} className={cn('flex items-start gap-3 px-4 py-3.5', idx > 0 && 'border-t border-[var(--border-subtle)]')}>
                 <button onClick={() => void toggleTask(task)} className="mt-0.5 shrink-0 text-[var(--text-muted)] hover:text-[var(--text)]" aria-label={task.status === 'done' ? 'Mark incomplete' : 'Mark complete'}>
-                  {task.status === 'done' ? <CheckCircle2 size={20} className="text-[#A9D2B2]" /> : <Circle size={20} />}
+                  {task.status === 'done' ? <CheckCircle2 size={20} className="text-[var(--success)]" /> : <Circle size={20} />}
                 </button>
                 <Link to={`/tasks/${task.id}`} className="min-w-0 flex-1">
                   <div className="text-[14px] leading-6 text-[var(--text)]">{task.title}</div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
                     <span className={priorityTone[task.priority]}>{task.priority}</span>
-                    {task.dueDate ? <span className={task.dueDate < today ? 'text-[#E7A0A0]' : ''}>{task.dueDate === today ? 'Today' : formatDateMedium(task.dueDate)}</span> : null}
+                    {task.dueDate ? <span className={task.dueDate < today ? 'text-[#D89A9A]' : ''}>{task.dueDate === today ? 'Today' : formatDateMedium(task.dueDate)}</span> : null}
                   </div>
                 </Link>
               </div>
@@ -214,14 +214,14 @@ export function OverviewPage() {
               const skipped = status === 'skipped'
               return (
                 <div key={habit.id} className="flex items-center gap-3 rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-3.5">
-                  <button onClick={() => void markHabit(habit.id)} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border', done ? 'border-[#7FB08A] bg-[rgba(127,176,138,0.14)] text-[#A9D2B2]' : 'border-[var(--border)] text-[var(--text-muted)]')} aria-label="Complete habit">
+                  <button onClick={() => void markHabit(habit.id)} className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full border', done ? 'border-[rgba(145,170,150,0.5)] bg-[rgba(145,170,150,0.14)] text-[var(--success)]' : 'border-[var(--border)] text-[var(--text-muted)]')} aria-label="Complete habit">
                     {done ? <CheckCircle2 size={18} /> : <Flame size={16} />}
                   </button>
                   <Link to={`/habits?habit=${habit.id}`} className="min-w-0 flex-1">
                     <div className="truncate text-[14px] text-[var(--text)]">{habit.name}</div>
                     <div className="mt-0.5 text-[12px] text-[var(--text-muted)]">{done ? 'Completed' : skipped ? 'Skipped today' : 'Scheduled today'}</div>
                   </Link>
-                  <button onClick={() => void skipHabit(habit.id)} className={cn('inline-flex h-9 w-9 items-center justify-center rounded-[8px]', skipped ? 'text-[#C9B07A] bg-[rgba(201,176,122,0.1)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)]')} aria-label={skipped ? 'Undo skip' : 'Skip habit'}>
+                  <button onClick={() => void skipHabit(habit.id)} className={cn('inline-flex h-9 w-9 items-center justify-center rounded-[8px]', skipped ? 'text-[var(--warn)] bg-[rgba(209,177,126,0.1)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)]')} aria-label={skipped ? 'Undo skip' : 'Skip habit'}>
                     {skipped ? <RotateCcw size={16} /> : <SkipForward size={16} />}
                   </button>
                 </div>

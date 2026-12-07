@@ -18,7 +18,7 @@ export function MobileBottomNav({ onCreate }: { onCreate: () => void }) {
   )
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(255,255,255,0.06)] bg-[rgba(14,15,18,0.88)] backdrop-blur-xl md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Mobile navigation">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(255,255,255,0.06)] bg-[rgba(16,17,18,0.82)] backdrop-blur-xl md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Mobile navigation">
       <div className="mx-auto flex h-[64px] max-w-lg items-end px-3">
         <NavLink to="/" className={item(is('/'))} aria-label="Home" onClick={haptic}>
           <Home size={22} strokeWidth={is('/') ? 2 : 1.6} />
@@ -29,7 +29,7 @@ export function MobileBottomNav({ onCreate }: { onCreate: () => void }) {
           <span>Tasks</span>
         </NavLink>
         <button onClick={() => { haptic(); onCreate() }} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 pt-1 pb-1 text-[10px] font-medium text-[var(--text-muted)]" aria-label="Create">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E5E7EB] text-[#111318] shadow-[0_8px_24px_rgba(0,0,0,0.35)] -mt-6 border border-[rgba(255,255,255,0.7)]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--champagne)] text-[#141515] shadow-[0_8px_24px_rgba(0,0,0,0.35)] -mt-6 border border-[rgba(255,255,255,0.18)]">
             <Plus size={24} strokeWidth={2} />
           </span>
           <span className="mt-0.5">Create</span>

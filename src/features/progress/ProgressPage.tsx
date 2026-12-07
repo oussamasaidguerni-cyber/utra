@@ -76,14 +76,14 @@ export function ProgressPage() {
             const status = getHabitDayStatus(habit, entries, today, today)
             return (
               <Link key={habit.id} to={`/habits?habit=${habit.id}`} className="flex items-center gap-3 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-3">
-                <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px]', status === 'completed' ? 'bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'bg-[rgba(255,255,255,0.03)] text-[var(--text-muted)]')}>
+                <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px]', status === 'completed' ? 'bg-[rgba(145,170,150,0.12)] text-[var(--success)]' : 'bg-[rgba(255,255,255,0.03)] text-[var(--text-muted)]')}>
                   <Flame size={16} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[14px] text-[var(--text)]">{habit.name}</div>
                   <div className="mt-0.5 text-[12px] text-[var(--text-muted)]">{streak} day streak · {consistency.rate}% (30d)</div>
                 </div>
-                <span className={cn('text-[11px]', status === 'completed' ? 'text-[#A9D2B2]' : status === 'skipped' ? 'text-[#C9B07A]' : 'text-[var(--text-muted)]')}>
+                <span className={cn('text-[11px]', status === 'completed' ? 'text-[var(--success)]' : status === 'skipped' ? 'text-[var(--warn)]' : 'text-[var(--text-muted)]')}>
                   {status === 'completed' ? 'Done' : status === 'skipped' ? 'Skipped' : isHabitScheduledOn(habit, today) ? 'Today' : 'Off'}
                 </span>
               </Link>
@@ -118,7 +118,7 @@ export function ProgressPage() {
                   </div>
                   <div className="shrink-0 text-[13px] tabular-nums text-[var(--text-secondary)]">{progress.pct}%</div>
                 </div>
-                <div className="mt-3 h-1.5 rounded-full bg-[#23272D]"><div className="h-1.5 rounded-full bg-[#AEB4BD]" style={{ width: `${progress.pct}%` }} /></div>
+                <div className="mt-3 h-1.5 rounded-full bg-[#23272D]"><div className="h-1.5 rounded-full bg-[var(--champagne)]" style={{ width: `${progress.pct}%` }} /></div>
               </Link>
             )
           })}

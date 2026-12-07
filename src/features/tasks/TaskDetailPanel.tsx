@@ -266,7 +266,7 @@ export function TaskDetailPanel({ task, projects, objectives, categories, custom
               ) : subtaskItems.map((s) => (
                 <div key={s.id} className="flex items-center gap-3 rounded-[6px] border border-[var(--border-subtle)] bg-[rgba(255,255,255,0.01)] px-3 py-2">
                   <button onClick={() => void toggleSubtask(s.id)} className="text-[var(--text-muted)] hover:text-[var(--text)]" aria-label="Toggle subtask">
-                    {s.status === 'done' ? <CheckCircle2 size={16} className="text-[#A9D2B2]" /> : <Circle size={16} />}
+                    {s.status === 'done' ? <CheckCircle2 size={16} className="text-[var(--success)]" /> : <Circle size={16} />}
                   </button>
                   <span className={cn('flex-1 text-[13px]', s.status === 'done' ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text)]')}>{s.title}</span>
                   <button onClick={() => void deleteSubtask(s.id, s.title)} className="text-[var(--text-muted)] hover:text-[#E7A0A0]" aria-label="Delete subtask"><Trash2 size={14} /></button>

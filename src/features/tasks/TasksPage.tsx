@@ -276,13 +276,13 @@ export function TasksPage() {
                   <li key={task.id} className="grid grid-cols-[32px_minmax(0,1fr)_40px] items-start gap-2 px-3 py-3 sm:px-4 sm:gap-3 md:grid-cols-[36px_36px_minmax(0,1fr)_140px_120px_120px_140px_120px_44px] md:items-center hover:bg-[rgba(255,255,255,0.01)]">
                     <div className="hidden md:block pt-0.5 md:pt-0"><input type="checkbox" checked={selectedIds.has(task.id)} onChange={() => toggleSelect(task.id)} className="accent-[#D6D9DE]" /></div>
                     <button onClick={() => void toggle(task)} className="mt-0.5 md:mt-0 inline-flex h-8 w-8 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]" aria-label="Toggle task">
-                      {task.status === 'done' ? <CheckCircle2 size={20} className="text-[#A9D2B2]" /> : <Circle size={20} />}
+                      {task.status === 'done' ? <CheckCircle2 size={20} className="text-[var(--success)]" /> : <Circle size={20} />}
                     </button>
                     <button className="min-w-0 text-left py-0.5" onClick={() => setSelectedTaskId(task.id)}>
                       <p className={cn('text-[14px] leading-6 text-[var(--text)]', task.status === 'done' && 'text-[var(--text-muted)] line-through decoration-[rgba(255,255,255,0.15)]')}>{task.title}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--text-muted)]">
-                        <span className={cn('md:hidden capitalize', task.priority === 'urgent' ? 'text-[#E7A0A0]' : task.priority === 'high' ? 'text-[#E3C98F]' : 'text-[var(--text-muted)]')}>{task.priority}</span>
-                        {task.dueDate ? <span className={cn('md:hidden', overdue ? 'text-[#E7A0A0]' : 'text-[var(--text-muted)]')}>{formatDateMedium(task.dueDate)}</span> : null}
+                        <span className={cn('md:hidden capitalize', task.priority === 'urgent' ? 'text-[#D89A9A]' : task.priority === 'high' ? 'text-[var(--warn)]' : 'text-[var(--text-muted)]')}>{task.priority}</span>
+                        {task.dueDate ? <span className={cn('md:hidden', overdue ? 'text-[#D89A9A]' : 'text-[var(--text-muted)]')}>{formatDateMedium(task.dueDate)}</span> : null}
                         {projectName(task.projectId) ? <span className="md:hidden truncate max-w-[140px]">{projectName(task.projectId)}</span> : null}
                         {task.startDate ? <span className="hidden md:inline">Start {formatDateMedium(task.startDate)}</span> : null}
                         {task.description ? <span className="hidden md:inline truncate max-w-[260px]">{task.description}</span> : null}
@@ -294,12 +294,12 @@ export function TasksPage() {
                         <option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option>
                       </select>
                     </div>
-                    <div className="hidden md:block"><span className={cn('text-[12px] capitalize', task.priority === 'urgent' ? 'text-[#E7A0A0]' : task.priority === 'high' ? 'text-[#E3C98F]' : 'text-[var(--text-secondary)]')}>{task.priority}</span></div>
-                    <div className="hidden md:block text-[12px]">{task.dueDate ? <span className={cn(overdue ? 'text-[#E7A0A0]' : 'text-[var(--text-secondary)]')}>{formatDateMedium(task.dueDate)}</span> : <span className="text-[var(--text-muted)]">—</span>}</div>
+                    <div className="hidden md:block"><span className={cn('text-[12px] capitalize', task.priority === 'urgent' ? 'text-[#D89A9A]' : task.priority === 'high' ? 'text-[var(--warn)]' : 'text-[var(--text-secondary)]')}>{task.priority}</span></div>
+                    <div className="hidden md:block text-[12px]">{task.dueDate ? <span className={cn(overdue ? 'text-[#D89A9A]' : 'text-[var(--text-secondary)]')}>{formatDateMedium(task.dueDate)}</span> : <span className="text-[var(--text-muted)]">—</span>}</div>
                     <div className="hidden md:block text-[12px] text-[var(--text-secondary)] truncate">{projectName(task.projectId) ?? <span className="text-[var(--text-muted)]">—</span>}</div>
                     <div className="hidden md:block text-[12px] text-[var(--text-secondary)] truncate">{categoryName(task.categoryId) ?? <span className="text-[var(--text-muted)]">—</span>}</div>
                     <div className="flex items-start justify-end">
-                      <button onClick={() => void remove(task)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete task"><Trash2 size={15} /></button>
+                      <button onClick={() => void remove(task)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]" aria-label="Delete task"><Trash2 size={15} /></button>
                     </div>
                   </li>
                 )
@@ -330,8 +330,8 @@ export function TasksPage() {
                       <button onClick={() => setSelectedTaskId(task.id)} className="w-full text-left">
                         <p className="text-[13px] text-[var(--text)]">{task.title}</p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <span className={cn('text-[10px] uppercase tracking-[0.05em]', task.priority === 'urgent' ? 'text-[#E7A0A0]' : task.priority === 'high' ? 'text-[#E3C98F]' : 'text-[var(--text-muted)]')}>{task.priority}</span>
-                          {task.dueDate ? <span className={cn('text-[11px]', isOverdue(task) ? 'text-[#E7A0A0]' : 'text-[var(--text-muted)]')}>{formatDateMedium(task.dueDate)}</span> : null}
+                          <span className={cn('text-[10px] uppercase tracking-[0.05em]', task.priority === 'urgent' ? 'text-[#D89A9A]' : task.priority === 'high' ? 'text-[var(--warn)]' : 'text-[var(--text-muted)]')}>{task.priority}</span>
+                          {task.dueDate ? <span className={cn('text-[11px]', isOverdue(task) ? 'text-[#D89A9A]' : 'text-[var(--text-muted)]')}>{formatDateMedium(task.dueDate)}</span> : null}
                           {projectName(task.projectId) ? <span className="text-[11px] text-[var(--text-muted)] truncate">{projectName(task.projectId)}</span> : null}
                           {categoryName(task.categoryId) ? <span className="text-[11px] text-[var(--text-muted)] truncate">{categoryName(task.categoryId)}</span> : null}
                         </div>
@@ -379,7 +379,7 @@ export function TasksPage() {
                   <div className={cn('mb-2 inline-flex h-6 w-6 items-center justify-center rounded-full text-[12px]', isToday ? 'bg-[var(--primary)] text-[var(--primary-fg)] font-semibold' : inMonth ? 'text-[var(--text-secondary)]' : 'text-[var(--text-muted)]')}>{day.getDate()}</div>
                   <div className="space-y-1">
                     {dayTasks.slice(0,3).map((t) => (
-                      <button key={t.id} onClick={() => setSelectedTaskId(t.id)} className={cn('block w-full truncate rounded-[4px] px-1.5 py-1 text-left text-[10px]', t.status === 'done' ? 'bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'bg-[rgba(255,255,255,0.05)] text-[var(--text-secondary)]')}>
+                      <button key={t.id} onClick={() => setSelectedTaskId(t.id)} className={cn('block w-full truncate rounded-[4px] px-1.5 py-1 text-left text-[10px]', t.status === 'done' ? 'bg-[rgba(145,170,150,0.12)] text-[var(--success)]' : 'bg-[rgba(255,255,255,0.05)] text-[var(--text-secondary)]')}>
                         {t.title}
                       </button>
                     ))}
