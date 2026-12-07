@@ -4,7 +4,10 @@ import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath } from 'node:url'
 
+const base = process.env.BASE_PATH || '/'
+
 export default defineConfig({
+  base,
   build: {
     chunkSizeWarningLimit: 900,
     rollupOptions: {
@@ -32,11 +35,11 @@ export default defineConfig({
         theme_color: '#0B0C0E',
         background_color: '#0B0C0E',
         display: 'standalone',
-        scope: '/',
-        start_url: '/',
+        scope: base,
+        start_url: base,
         icons: [
           {
-            src: '/favicon.svg',
+            src: 'favicon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
             purpose: 'any maskable',
@@ -45,6 +48,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        navigateFallback: 'index.html',
       },
     }),
   ],
