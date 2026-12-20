@@ -107,7 +107,7 @@ export function ObjectivesPage() {
                     <option value="completed">Completed</option>
                     <option value="archived">Archived</option>
                   </Select>
-                  <button onClick={() => void remove(obj.id, obj.title)} className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]"><Trash2 size={15} /></button>
+                  <button onClick={() => void remove(obj.id, obj.title)} className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]"><Trash2 size={15} /></button>
                 </div>
               </div>
             </div>

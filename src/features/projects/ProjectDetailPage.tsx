@@ -180,7 +180,7 @@ export function ProjectDetailPage() {
             <div className="mt-4 space-y-2">
               {projectTasks.length === 0 ? <p className="text-[13px] text-[var(--text-muted)]">No tasks linked to this project yet. Create one above or link an existing task.</p> : projectTasks.map((t) => (
                 <div key={t.id} className="flex items-center gap-3 rounded-[6px] border border-[var(--border-subtle)] px-3 py-2">
-                  {t.status === 'done' ? <CheckCircle2 size={15} className="text-[#A9D2B2]" /> : <Circle size={15} className="text-[var(--text-muted)]" />}
+                  {t.status === 'done' ? <CheckCircle2 size={15} className="text-[var(--success)]" /> : <Circle size={15} className="text-[var(--text-muted)]" />}
                   <Link to={`/tasks/${t.id}`} className={cn('min-w-0 flex-1 truncate text-[13px] hover:underline', t.status === 'done' ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text)]')}>{t.title}</Link>
                   {t.dueDate ? <span className="text-[11px] text-[var(--text-muted)]">{formatDateMedium(t.dueDate)}</span> : null}
                   <span className="text-[11px] text-[var(--text-muted)] capitalize">{t.status.replace('_', ' ')}</span>
@@ -207,7 +207,7 @@ export function ProjectDetailPage() {
                     className={cn('min-w-0 flex-1 bg-transparent text-[13px] outline-none', m.done ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text)]')}
                   />
                   <input type="date" value={m.dueDate ?? ''} onChange={async (e) => { await milestonesRepository.update(m.id, { dueDate: e.target.value || undefined }); await refreshMilestones() }} className="bg-transparent text-[11px] text-[var(--text-muted)] outline-none" />
-                  <button onClick={async () => { await milestonesRepository.remove(m.id); await refreshMilestones() }} className="text-[var(--text-muted)] hover:text-[#E7A0A0]" aria-label="Delete milestone"><Trash2 size={14} /></button>
+                  <button onClick={async () => { await milestonesRepository.remove(m.id); await refreshMilestones() }} className="text-[var(--text-muted)] hover:text-[#D89A9A]" aria-label="Delete milestone"><Trash2 size={14} /></button>
                 </div>
               ))}
             </div>

@@ -305,7 +305,7 @@ export function JournalPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] text-[var(--text-muted)]">{saving ? 'Saving…' : dirty ? 'Unsaved changes' : savedAt ? 'Saved' : 'Autosaves locally'}</span>
                   <Button size="sm" variant="secondary" onClick={() => void saveNow()} disabled={saving || !dirty}><Save size={13} />Save</Button>
-                  {activeId ? <button onClick={() => { const entry = items.find((item) => item.id === activeId); if (entry) void remove(entry) }} className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete entry"><Trash2 size={15} /></button> : null}
+                  {activeId ? <button onClick={() => { const entry = items.find((item) => item.id === activeId); if (entry) void remove(entry) }} className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]" aria-label="Delete entry"><Trash2 size={15} /></button> : null}
                 </div>
               </div>
 

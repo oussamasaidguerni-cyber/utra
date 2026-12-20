@@ -88,7 +88,7 @@ export function ProjectsPage() {
                     <Link to={`/projects/${project.id}`} className="text-[15px] font-medium text-[var(--text)] truncate hover:underline">{project.name}</Link>
                     {project.description ? <p className="mt-1 text-[13px] leading-6 text-[var(--text-secondary)] line-clamp-2">{project.description}</p> : <p className="mt-1 text-[13px] text-[var(--text-muted)]">No description.</p>}
                   </div>
-                  <button onClick={() => void remove(project.id, project.name)} className="text-[var(--text-muted)] hover:text-[#E7A0A0]"><Trash2 size={15} /></button>
+                  <button onClick={() => void remove(project.id, project.name)} className="text-[var(--text-muted)] hover:text-[#D89A9A]"><Trash2 size={15} /></button>
                 </div>
                 <div className="mt-4 flex items-center gap-2">
                   <Badge tone={project.status === 'active' ? 'success' : project.status === 'completed' ? 'info' : 'muted'}>{project.status}</Badge>

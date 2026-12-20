@@ -269,7 +269,7 @@ export function TaskDetailPanel({ task, projects, objectives, categories, custom
                     {s.status === 'done' ? <CheckCircle2 size={16} className="text-[var(--success)]" /> : <Circle size={16} />}
                   </button>
                   <span className={cn('flex-1 text-[13px]', s.status === 'done' ? 'text-[var(--text-muted)] line-through' : 'text-[var(--text)]')}>{s.title}</span>
-                  <button onClick={() => void deleteSubtask(s.id, s.title)} className="text-[var(--text-muted)] hover:text-[#E7A0A0]" aria-label="Delete subtask"><Trash2 size={14} /></button>
+                  <button onClick={() => void deleteSubtask(s.id, s.title)} className="text-[var(--text-muted)] hover:text-[#D89A9A]" aria-label="Delete subtask"><Trash2 size={14} /></button>
                 </div>
               ))}
             </div>

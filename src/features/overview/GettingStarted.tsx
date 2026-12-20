@@ -131,7 +131,7 @@ export function GettingStarted() {
                   : 'border-[var(--border-subtle)] hover:border-[var(--border)] hover:bg-[var(--surface)]',
               )}
             >
-              <span className={cn('mt-0.5 shrink-0', step.done ? 'text-[#A9D2B2]' : 'text-[var(--text-muted)]')}>
+              <span className={cn('mt-0.5 shrink-0', step.done ? 'text-[var(--success)]' : 'text-[var(--text-muted)]')}>
                 {step.done ? <Check size={14} /> : <Circle size={14} />}
               </span>
               <span className="min-w-0 flex-1">

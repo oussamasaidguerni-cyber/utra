@@ -555,8 +555,8 @@ export function FinancePage() {
                   ))}
                 </div>
                 <div className="mt-3 flex gap-4 text-[10px] text-[var(--text-muted)]">
-                  <span><span className="text-[#A9D2B2]">■</span> Income</span>
-                  <span><span className="text-[#E7A0A0]">■</span> Expenses</span>
+                  <span><span className="text-[var(--success)]">■</span> Income</span>
+                  <span><span className="text-[#D89A9A]">■</span> Expenses</span>
                 </div>
               </section>
 
@@ -628,8 +628,8 @@ export function FinancePage() {
 
           <div className="flex flex-wrap items-center gap-4 text-[12px] text-[var(--text-muted)]">
             <span>{filteredTransactions.length} transactions</span>
-            <span>Income <span className="tabular-nums text-[#A9D2B2]">{formatMinor(filteredSummary.incomeMinor, currency)}</span></span>
-            <span>Expenses <span className="tabular-nums text-[#E7A0A0]">{formatMinor(filteredSummary.expenseMinor, currency)}</span></span>
+            <span>Income <span className="tabular-nums text-[var(--success)]">{formatMinor(filteredSummary.incomeMinor, currency)}</span></span>
+            <span>Expenses <span className="tabular-nums text-[#D89A9A]">{formatMinor(filteredSummary.expenseMinor, currency)}</span></span>
             <span>Net <span className="tabular-nums text-[var(--text-secondary)]">{formatMinor(filteredSummary.netMinor, currency)}</span></span>
           </div>
 
@@ -690,7 +690,7 @@ export function FinancePage() {
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
                         <button onClick={() => openEditBudget(budget)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Edit budget"><Pencil size={14} /></button>
-                        <button onClick={() => void removeBudget(budget)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete budget"><Trash2 size={14} /></button>
+                        <button onClick={() => void removeBudget(budget)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]" aria-label="Delete budget"><Trash2 size={14} /></button>
                       </div>
                     </div>
                     <div className="mt-4 flex items-end justify-between gap-3">
@@ -704,7 +704,7 @@ export function FinancePage() {
                       />
                     </div>
                     <div className="mt-2 flex items-center justify-between text-[11px]">
-                      <span className={over ? 'text-[#E7A0A0]' : 'text-[var(--text-muted)]'}>{usage.pct}% used</span>
+                      <span className={over ? 'text-[#D89A9A]' : 'text-[var(--text-muted)]'}>{usage.pct}% used</span>
                       <span className="text-[var(--text-muted)]">{formatDateMedium(usage.start)} – {formatDateMedium(usage.end)}</span>
                     </div>
                   </section>
@@ -741,7 +741,7 @@ export function FinancePage() {
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                       <button onClick={() => openEditAccount(account)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Edit account"><Pencil size={14} /></button>
-                      <button onClick={() => void removeAccount(account)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete account"><Trash2 size={14} /></button>
+                      <button onClick={() => void removeAccount(account)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]" aria-label="Delete account"><Trash2 size={14} /></button>
                     </div>
                   </div>
                   <p className="mt-4 text-[22px] font-semibold tabular-nums text-[var(--text)]">{formatMinor(account.balanceMinor, account.currency)}</p>
@@ -780,7 +780,7 @@ export function FinancePage() {
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
                         <button onClick={() => openEditSavings(goal)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Edit savings goal"><Pencil size={14} /></button>
-                        <button onClick={() => void removeSavings(goal)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete savings goal"><Trash2 size={14} /></button>
+                        <button onClick={() => void removeSavings(goal)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]" aria-label="Delete savings goal"><Trash2 size={14} /></button>
                       </div>
                     </div>
                     <div className="mt-4 flex items-end justify-between gap-3">
@@ -856,7 +856,7 @@ export function FinancePage() {
             <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Note</label>
             <Input value={txForm.note} onChange={(e) => setTxForm((current) => ({ ...current, note: e.target.value }))} placeholder="What was this for?" />
           </div>
-          {txError ? <p className="text-[12px] text-[#E7A0A0]">{txError}</p> : null}
+          {txError ? <p className="text-[12px] text-[#D89A9A]">{txError}</p> : null}
         </div>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setTxOpen(false)}>Cancel</Button>
@@ -1023,7 +1023,7 @@ function SummaryCard({
     <div className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">{label}</p>
-        <span className={tone === 'success' ? 'text-[#A9D2B2]' : 'text-[#E7A0A0]'}>{icon}</span>
+        <span className={tone === 'success' ? 'text-[var(--success)]' : 'text-[#D89A9A]'}>{icon}</span>
       </div>
       <p className={cn('mt-2 text-[24px] font-semibold tabular-nums', tone === 'success' ? 'text-[var(--text)]' : 'text-[var(--text)]')}>{value}</p>
       <p className="mt-1 text-[11px] text-[var(--text-muted)]">{detail}</p>
@@ -1048,7 +1048,7 @@ function TransactionRow({
   return (
     <div className="flex flex-col gap-3 px-4 py-3 hover:bg-[var(--surface)] sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <div className={cn('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:mt-0', tx.type === 'income' ? 'bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'bg-[rgba(212,106,106,0.1)] text-[#E7A0A0]')}>
+        <div className={cn('mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:mt-0', tx.type === 'income' ? 'bg-[rgba(145,170,150,0.12)] text-[var(--success)]' : 'bg-[rgba(212,106,106,0.1)] text-[#D89A9A]')}>
           {tx.type === 'income' ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
         </div>
         <div className="min-w-0 flex-1">
@@ -1062,12 +1062,12 @@ function TransactionRow({
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 pl-11 sm:justify-end sm:pl-0">
-        <span className={cn('shrink-0 text-[13px] font-medium tabular-nums', tx.type === 'income' ? 'text-[#A9D2B2]' : 'text-[var(--text)]')}>
+        <span className={cn('shrink-0 text-[13px] font-medium tabular-nums', tx.type === 'income' ? 'text-[var(--success)]' : 'text-[var(--text)]')}>
           {tx.type === 'income' ? '+' : '−'}{formatMinor(minor, tx.currency)}
         </span>
         <div className="flex shrink-0 items-center gap-1">
           <button onClick={onEdit} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Edit transaction"><Pencil size={14} /></button>
-          <button onClick={onDelete} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Delete transaction"><Trash2 size={14} /></button>
+          <button onClick={onDelete} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]" aria-label="Delete transaction"><Trash2 size={14} /></button>
         </div>
       </div>
     </div>

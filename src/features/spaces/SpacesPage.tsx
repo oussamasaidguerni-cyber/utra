@@ -203,7 +203,7 @@ export function SpacesPage() {
                 </div>
                 <div className="flex items-center gap-1">
                   <button onClick={() => openEdit(space)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Edit space"><Pencil size={14} /></button>
-                  <button onClick={() => void archive(space)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]" aria-label="Archive space"><Archive size={14} /></button>
+                  <button onClick={() => void archive(space)} className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]" aria-label="Archive space"><Archive size={14} /></button>
                 </div>
               </div>
             </div>

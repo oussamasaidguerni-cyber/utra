@@ -139,7 +139,7 @@ export function HabitsPage() {
             const consistency = calculateConsistency(habit, habitEntries, 30, todayISO())
             const expanded = expandedHabitId === habit.id
             return (
-              <div key={habit.id} className="rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-5">
+              <div key={habit.id} className="rounded-[16px] border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.03)] p-4 sm:p-5">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -161,11 +161,11 @@ export function HabitsPage() {
                         <span className="text-[12px] text-[var(--text-muted)] tabular-nums">/ {targetVal}{habit.unit ? ` ${habit.unit}` : ''}</span>
                       </div>
                     ) : (
-                      <button onClick={() => void mark(habit.id, doneToday || skippedToday ? 0 : 1)} className={cn('inline-flex min-h-[40px] items-center gap-2 rounded-[8px] border px-3 py-2 text-[12px]', doneToday ? 'border-[#7FB08A] bg-[rgba(127,176,138,0.12)] text-[#A9D2B2]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
+                      <button onClick={() => void mark(habit.id, doneToday || skippedToday ? 0 : 1)} className={cn('inline-flex min-h-[40px] items-center gap-2 rounded-[8px] border px-3 py-2 text-[12px]', doneToday ? 'border-[rgba(145,170,150,0.45)] bg-[rgba(145,170,150,0.12)] text-[var(--success)]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
                         <Check size={14} />{doneToday ? 'Done today' : 'Mark today'}
                       </button>
                     )}
-                    <button onClick={() => void skipToday(habit.id)} className={cn('inline-flex min-h-[40px] items-center gap-2 rounded-[8px] border px-3 py-2 text-[12px]', skippedToday ? 'border-[rgba(201,176,122,0.5)] bg-[rgba(201,176,122,0.1)] text-[#C9B07A]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
+                    <button onClick={() => void skipToday(habit.id)} className={cn('inline-flex min-h-[40px] items-center gap-2 rounded-[8px] border px-3 py-2 text-[12px]', skippedToday ? 'border-[rgba(209,177,126,0.45)] bg-[rgba(209,177,126,0.1)] text-[var(--warn)]' : 'border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]')}>
                       <SkipForward size={14} />{skippedToday ? 'Skipped' : 'Skip'}
                     </button>
                     {todayEntry ? (
@@ -185,14 +185,14 @@ export function HabitsPage() {
                       const isToday = date === todayISO()
                       return (
                         <div key={date} className={cn('rounded-[6px] border px-2 py-2 text-center',
-                          status === 'completed' ? 'border-[rgba(127,176,138,0.25)] bg-[rgba(127,176,138,0.08)]' :
-                          status === 'missed' ? 'border-[rgba(212,106,106,0.2)] bg-[rgba(212,106,106,0.05)]' :
+                          status === 'completed' ? 'border-[rgba(145,170,150,0.25)] bg-[rgba(145,170,150,0.08)]' :
+                          status === 'missed' ? 'border-[rgba(199,127,127,0.2)] bg-[rgba(199,127,127,0.06)]' :
                           'border-[var(--border-subtle)] bg-[rgba(255,255,255,0.01)]')}>
                           <div className={cn('text-[10px]', isToday ? 'text-[var(--text)]' : 'text-[var(--text-muted)]')}>{date.slice(5)}</div>
                           <div className={cn('mt-1 text-[11px]',
-                            status === 'completed' ? 'text-[#A9D2B2]' :
-                            status === 'missed' ? 'text-[#D8A0A0]' :
-                            status === 'skipped' ? 'text-[#C9B07A]' :
+                            status === 'completed' ? 'text-[var(--success)]' :
+                            status === 'missed' ? 'text-[#D89A9A]' :
+                            status === 'skipped' ? 'text-[var(--warn)]' :
                             'text-[var(--text-muted)]')}>
                             {status === 'completed' ? 'Done' : status === 'missed' ? 'Missed' : status === 'skipped' ? 'Skipped' : isHabitScheduledOn(habit, date) ? '—' : 'Off'}
                           </div>
@@ -213,9 +213,9 @@ export function HabitsPage() {
                               key={date}
                               title={`${formatDateMedium(date)}: ${status}`}
                               className={cn('h-3.5 w-3.5 rounded-[2px] border',
-                                status === 'completed' ? 'border-[rgba(127,176,138,0.35)] bg-[rgba(127,176,138,0.55)]' :
-                                status === 'skipped' ? 'border-[rgba(201,176,122,0.35)] bg-[rgba(201,176,122,0.35)]' :
-                                status === 'missed' ? 'border-[rgba(212,106,106,0.25)] bg-[rgba(212,106,106,0.18)]' :
+                                status === 'completed' ? 'border-[rgba(145,170,150,0.35)] bg-[rgba(145,170,150,0.55)]' :
+                                status === 'skipped' ? 'border-[rgba(209,177,126,0.35)] bg-[rgba(209,177,126,0.35)]' :
+                                status === 'missed' ? 'border-[rgba(212,106,106,0.25)] bg-[rgba(199,127,127,0.18)]' :
                                 'border-[var(--border-subtle)] bg-[rgba(255,255,255,0.015)]')}
                             />
                           )
@@ -223,9 +223,9 @@ export function HabitsPage() {
                       </div>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-3 text-[10px] text-[var(--text-muted)]">
-                      <span><span className="text-[#A9D2B2]">■</span> Completed</span>
-                      <span><span className="text-[#C9B07A]">■</span> Skipped</span>
-                      <span><span className="text-[#D8A0A0]">■</span> Missed</span>
+                      <span><span className="text-[var(--success)]">■</span> Completed</span>
+                      <span><span className="text-[var(--warn)]">■</span> Skipped</span>
+                      <span><span className="text-[#D89A9A]">■</span> Missed</span>
                       <span><span className="text-[var(--text-muted)]">■</span> Unscheduled</span>
                     </div>
                   </div>
@@ -298,15 +298,15 @@ export function HabitsPage() {
                           <div key={i} className={cn(
                             'rounded-[5px] border px-1 py-2 text-center min-h-[44px]',
                             !inMonth && 'opacity-40',
-                            status === 'completed' ? 'border-[rgba(127,176,138,0.25)] bg-[rgba(127,176,138,0.10)]' :
-                            status === 'missed' ? 'border-[rgba(212,106,106,0.18)] bg-[rgba(212,106,106,0.05)]' :
+                            status === 'completed' ? 'border-[rgba(145,170,150,0.25)] bg-[rgba(127,176,138,0.10)]' :
+                            status === 'missed' ? 'border-[rgba(199,127,127,0.18)] bg-[rgba(199,127,127,0.06)]' :
                             'border-[var(--border-subtle)] bg-transparent'
                           )} title={`${formatDateMedium(iso)}: ${status}`}>
                             <div className={cn('text-[10px]', isToday ? 'text-[var(--text)] font-semibold' : 'text-[var(--text-muted)]')}>{day.getDate()}</div>
                             <div className={cn('text-[9px] mt-0.5',
-                              status === 'completed' ? 'text-[#A9D2B2]' :
-                              status === 'missed' ? 'text-[#D8A0A0]' :
-                              status === 'skipped' ? 'text-[#C9B07A]' : 'text-[var(--text-muted)]')}>
+                              status === 'completed' ? 'text-[var(--success)]' :
+                              status === 'missed' ? 'text-[#D89A9A]' :
+                              status === 'skipped' ? 'text-[var(--warn)]' : 'text-[var(--text-muted)]')}>
                               {status === 'completed' ? '●' : status === 'missed' ? '○' : status === 'skipped' ? '◌' : ''}
                             </div>
                           </div>
@@ -315,9 +315,9 @@ export function HabitsPage() {
                     </div>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-[var(--text-muted)]">
-                      <span><span className="text-[#A9D2B2]">●</span> Completed</span>
-                      <span><span className="text-[#D8A0A0]">○</span> Missed (scheduled, not recorded)</span>
-                      <span><span className="text-[#C9B07A]">◌</span> Skipped (explicit, excluded from consistency)</span>
+                      <span><span className="text-[var(--success)]">●</span> Completed</span>
+                      <span><span className="text-[#D89A9A]">○</span> Missed (scheduled, not recorded)</span>
+                      <span><span className="text-[var(--warn)]">◌</span> Skipped (explicit, excluded from consistency)</span>
                       <span><span className="text-[var(--text-muted)]">blank</span> Unscheduled/future</span>
                     </div>
                   </div>

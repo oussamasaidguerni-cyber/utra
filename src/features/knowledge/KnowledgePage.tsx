@@ -558,7 +558,7 @@ export function KnowledgePage() {
                     {activeNoteId ? (
                       <button
                         onClick={() => { const note = noteItems.find((item) => item.id === activeNoteId); if (note) void removeNote(note) }}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]"
                         aria-label="Delete note"
                       >
                         <Trash2 size={15} />
@@ -623,7 +623,7 @@ export function KnowledgePage() {
                     {activeBookmarkId ? (
                       <button
                         onClick={() => { const bookmark = bookmarkItems.find((item) => item.id === activeBookmarkId); if (bookmark) void removeBookmark(bookmark) }}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0]"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#D89A9A]"
                         aria-label="Delete bookmark"
                       >
                         <Trash2 size={15} />
