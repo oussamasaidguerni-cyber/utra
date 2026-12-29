@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, X, ChevronUp, ChevronDown, SlidersHorizontal, RotateCcw, GripVertical, Copy, Pencil, Trash2, Eye, EyeOff, Settings2 } from 'lucide-react'
+import { Plus, X, ChevronUp, ChevronDown, SlidersHorizontal, RotateCcw, GripVertical, Copy, Pencil, Trash2, Eye, EyeOff, Settings2, LayoutGrid } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { dashboardsRepository } from '@/core/repositories/dashboards'
 import { getWidgetDef, listWidgetDefs } from './registry'
@@ -33,6 +33,12 @@ const DEFAULT_WIDGETS = (): WidgetInstance[] => [
   { id: createId(), widgetType: 'projects-snapshot', title: 'Active projects', settings: {}, layout: { x: 4, y: 3, w: 4, h: 5 } },
   { id: createId(), widgetType: 'activity-summary', title: 'Activity', settings: {}, layout: { x: 8, y: 3, w: 4, h: 5 } },
 ]
+
+function sizeLabel(w: number, h: number) {
+  if (w <= 4 && h <= 4) return 'S'
+  if (w >= 8 || h >= 6) return 'L'
+  return 'M'
+}
 
 export function DashboardView() {
   const dashboard = useAppStore((s) => s.activeDashboard)
@@ -93,19 +99,8 @@ export function DashboardView() {
     await save(next)
   }
 
-  async function cycleSize(id: string) {
-    const w = widgets.find((x) => x.id === id)
-    if (!w) return
-    const def = getWidgetDef(w.widgetType)
-    const sizes = def?.supportedSizes ?? []
-    if (sizes.length === 0) return
-    const currentIndex = sizes.findIndex((s) => s.w === w.layout.w && s.h === w.layout.h)
-    const nextSize = sizes[(currentIndex + 1) % sizes.length]
-    await save(widgets.map((item) => item.id === id ? { ...item, layout: { ...item.layout, w: nextSize.w, h: nextSize.h } } : item))
-  }
-
-  async function resize(id: string, patch: Partial<{ w: number; h: number }>) {
-    await save(widgets.map((item) => item.id === id ? { ...item, layout: { ...item.layout, ...patch } } : item))
+  async function setSize(id: string, size: { w: number; h: number }) {
+    await save(widgets.map((item) => item.id === id ? { ...item, layout: { ...item.layout, w: size.w, h: size.h } } : item))
   }
 
   async function toggleHidden(id: string) {
@@ -128,7 +123,7 @@ export function DashboardView() {
 
   async function resetDefault() {
     if (!dashboard) return
-    const ok = await confirmDialog({ title: 'Reset dashboard', description: 'Reset this dashboard to the default widget layout? Your other dashboards will not be affected.', confirmLabel: 'Reset layout', tone: 'danger' })
+    const ok = await confirmDialog({ title: 'Reset to default layout', description: 'Reset this dashboard to the default widget layout? Your other dashboards will not be affected.', confirmLabel: 'Reset layout', tone: 'danger' })
     if (!ok) return
     await save(DEFAULT_WIDGETS())
   }
@@ -141,43 +136,26 @@ export function DashboardView() {
     await setActiveDashboard(created.id)
   }
 
-  async function renameDashboard(d: Dashboard) {
-    setRenameTarget(d)
-    setRenameValue(d.name)
-  }
+  async function renameDashboard(d: Dashboard) { setRenameTarget(d); setRenameValue(d.name) }
 
   async function submitRename() {
     if (!renameTarget) return
     const name = renameValue.trim()
-    if (!name || name === renameTarget.name) {
-      setRenameTarget(null)
-      return
-    }
+    if (!name || name === renameTarget.name) { setRenameTarget(null); return }
     await dashboardsRepository.update(renameTarget.id, { name })
-    setRenameTarget(null)
-    await loadDashboards()
-    await refreshDashboard()
+    setRenameTarget(null); await loadDashboards(); await refreshDashboard()
   }
 
   function openConfig(widget: WidgetInstance) {
     const def = getWidgetDef(widget.widgetType)
     const values: Record<string, unknown> = {}
-    for (const field of def?.configSchema ?? []) {
-      values[field.key] = widget.settings?.[field.key] ?? field.default
-    }
-    setConfigTarget(widget)
-    setConfigValues(values)
+    for (const field of def?.configSchema ?? []) values[field.key] = widget.settings?.[field.key] ?? field.default
+    setConfigTarget(widget); setConfigValues(values)
   }
 
   async function submitConfig() {
     if (!configTarget) return
-    await save(
-      widgets.map((item) =>
-        item.id === configTarget.id
-          ? { ...item, settings: { ...(item.settings ?? {}), ...configValues } }
-          : item,
-      ),
-    )
+    await save(widgets.map((item) => item.id === configTarget.id ? { ...item, settings: { ...(item.settings ?? {}), ...configValues } } : item))
     setConfigTarget(null)
   }
 
@@ -202,6 +180,11 @@ export function DashboardView() {
   }
 
   const visibleWidgets = editing ? widgets : widgets.filter((w) => !w.settings?.hidden)
+  const galleryByCategory = defs.reduce<Record<string, typeof defs>>((acc, def) => {
+    const k = def.category || 'other'
+    ;(acc[k] ??= []).push(def)
+    return acc
+  }, {})
 
   return (
     <div>
@@ -213,20 +196,27 @@ export function DashboardView() {
             </Select>
           </div>
           <Button variant="ghost" size="sm" onClick={() => setManageOpen(true)}>Manage dashboards</Button>
-          <p className="text-[12px] text-[var(--text-muted)]">{editing ? 'Edit mode: drag to reorder, resize, hide, or configure widgets.' : 'Your personal command center.'}</p>
+          <p className="text-[12px] text-[var(--text-muted)]">{editing ? 'Edit layout: drag to reorder, resize, hide, or configure.' : 'Your personal command center.'}</p>
         </div>
         <div className="flex items-center gap-2">
           {editing && (
             <>
-              <Button variant="ghost" size="sm" onClick={() => void resetDefault()}><RotateCcw size={14} />Reset layout</Button>
+              <Button variant="ghost" size="sm" onClick={() => void resetDefault()}><RotateCcw size={14} />Reset to default</Button>
               <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}><Plus size={14} />Add widget</Button>
             </>
           )}
-          <Button variant={editing ? 'primary' : 'secondary'} size="sm" onClick={() => setEditing((v) => !v)}><SlidersHorizontal size={14} />{editing ? 'Done' : 'Customize'}</Button>
+          <Button variant={editing ? 'primary' : 'secondary'} size="sm" onClick={() => setEditing((v) => !v)}><SlidersHorizontal size={14} />{editing ? 'Done' : 'Edit layout'}</Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:auto-rows-[72px]">
+      {editing && (
+        <div className="mb-4 flex items-center gap-2 rounded-[10px] border border-[rgba(201,184,155,0.18)] bg-[rgba(201,184,155,0.06)] px-3 py-2 text-[12px] text-[var(--text-secondary)]">
+          <LayoutGrid size={14} className="text-[var(--champagne)]" />
+          <span>Layout editing is on. Changes are saved automatically.</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:auto-rows-[72px] transition-[gap] duration-200">
         {visibleWidgets.map((widget, index) => {
           const def = getWidgetDef(widget.widgetType)
           if (!def) {
@@ -235,49 +225,66 @@ export function DashboardView() {
           const Comp = def.component
           const span = Math.min(12, Math.max(3, widget.layout.w || def.defaultSize.w))
           const rows = Math.max(2, widget.layout.h || def.defaultSize.h)
+          const presets = def.supportedSizes ?? [
+            { w: 4, h: 4, label: 'Small' },
+            { w: 6, h: 5, label: 'Medium' },
+            { w: 12, h: 5, label: 'Large' },
+          ]
           return (
-            <div key={widget.id} className="min-w-0 md:min-h-0" style={{ gridColumn: `span ${span}`, gridRow: `span ${rows}` }}
+            <div key={widget.id} className="min-w-0 md:min-h-0 transition-all duration-200 ease-out" style={{ gridColumn: `span ${span}`, gridRow: `span ${rows}` }}
               draggable={editing}
               onDragStart={() => setDragId(widget.id)}
               onDragOver={(e) => { if (editing) e.preventDefault() }}
               onDrop={(e) => { e.preventDefault(); if (dragId) void reorder(dragId, widget.id); setDragId(null) }}
               onDragEnd={() => setDragId(null)}>
-              <div className={cn('relative h-full', editing && 'ring-1 ring-[var(--border)] rounded-[10px]', dragId === widget.id && 'opacity-50')}>
+              <div className={cn('relative h-full rounded-[10px] transition-all duration-200', editing && 'ring-1 ring-[var(--border)]', dragId === widget.id && 'opacity-50 scale-[0.995]')}>
                 {editing && (
-                  <div className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-[6px] border border-[var(--border)] bg-[rgba(16,18,22,0.95)] p-1 shadow-[var(--shadow-sm)]">
-                    <span className="inline-flex h-7 w-7 items-center justify-center text-[var(--text-muted)] cursor-grab" title="Drag to reorder"><GripVertical size={14} /></span>
+                  <div className="absolute top-2 right-2 z-10 flex max-w-[calc(100%-1rem)] flex-wrap items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[rgba(16,17,18,0.94)] p-1 shadow-[var(--shadow-sm)] backdrop-blur-sm">
+                    <span className="inline-flex h-7 w-7 items-center justify-center text-[var(--text-muted)] cursor-grab active:cursor-grabbing" title="Drag to reorder"><GripVertical size={14} /></span>
                     <button onClick={() => void move(widget.id, -1)} disabled={index === 0} className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] disabled:opacity-30" title="Move up"><ChevronUp size={14} /></button>
                     <button onClick={() => void move(widget.id, 1)} disabled={index === visibleWidgets.length - 1} className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)] disabled:opacity-30" title="Move down"><ChevronDown size={14} /></button>
-                    <button onClick={() => void cycleSize(widget.id)} className="h-7 px-2 inline-flex items-center justify-center rounded-[4px] text-[10px] font-medium text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" title="Cycle size">Size</button>
-                    <button onClick={() => void resize(widget.id, { w: Math.max(3, span - 1) })} className="h-7 px-2 inline-flex items-center justify-center rounded-[4px] text-[10px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" title="Narrower">W-</button>
-                    <button onClick={() => void resize(widget.id, { w: Math.min(12, span + 1) })} className="h-7 px-2 inline-flex items-center justify-center rounded-[4px] text-[10px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" title="Wider">W+</button>
-                    <button onClick={() => void resize(widget.id, { h: Math.max(2, rows - 1) })} className="h-7 px-2 inline-flex items-center justify-center rounded-[4px] text-[10px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" title="Shorter">H-</button>
-                    <button onClick={() => void resize(widget.id, { h: Math.min(12, rows + 1) })} className="h-7 px-2 inline-flex items-center justify-center rounded-[4px] text-[10px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" title="Taller">H+</button>
+                    <span className="mx-0.5 h-4 w-px bg-[var(--border-subtle)]" />
+                    {presets.slice(0, 3).map((p) => {
+                      const active = p.w === span && p.h === rows
+                      const label = p.label === 'Small' ? 'S' : p.label === 'Medium' ? 'M' : p.label === 'Large' ? 'L' : sizeLabel(p.w, p.h)
+                      return (
+                        <button key={p.label} onClick={() => void setSize(widget.id, { w: p.w, h: p.h })} className={cn('h-7 min-w-7 px-1.5 inline-flex items-center justify-center rounded-[4px] text-[10px] font-medium transition-colors', active ? 'bg-[rgba(201,184,155,0.14)] text-[var(--champagne)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]')} title={`${p.label} (${p.w}x${p.h})`}>{label}</button>
+                      )
+                    })}
                     {(def.configSchema ?? []).length > 0 ? <button onClick={() => openConfig(widget)} className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" title="Configure widget"><Settings2 size={14} /></button> : null}
                     <button onClick={() => void toggleHidden(widget.id)} className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" title={widget.settings?.hidden ? 'Show' : 'Hide'}>{widget.settings?.hidden ? <EyeOff size={14} /> : <Eye size={14} />}</button>
-                    <button onClick={() => void removeWidget(widget.id)} className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.12)] hover:text-[#E7A0A0]" title="Remove"><X size={14} /></button>
+                    <button onClick={() => void removeWidget(widget.id)} className="h-7 w-7 inline-flex items-center justify-center rounded-[4px] text-[var(--text-muted)] hover:bg-[rgba(199,127,127,0.10)] hover:text-[#D89A9A]" title="Remove"><X size={14} /></button>
                   </div>
                 )}
-                {Boolean(widget.settings?.hidden) && editing && <div className="absolute top-2 left-2 z-10 rounded bg-[rgba(0,0,0,0.4)] px-2 py-1 text-[10px] text-[var(--text-muted)]">Hidden</div>}
-                <Comp widget={widget} onChangeSettings={async (settings) => { await save(widgets.map((item) => (item.id === widget.id ? { ...item, settings } : item))) }} />
+                {Boolean(widget.settings?.hidden) && editing && <div className="absolute top-2 left-2 z-10 rounded bg-[rgba(0,0,0,0.45)] px-2 py-1 text-[10px] text-[var(--text-muted)]">Hidden</div>}
+                <div className={cn('h-full', editing && 'pointer-events-none select-none')}>
+                  <Comp widget={widget} onChangeSettings={async (settings) => { await save(widgets.map((item) => (item.id === widget.id ? { ...item, settings } : item))) }} />
+                </div>
               </div>
             </div>
           )
         })}
       </div>
 
-      <Dialog open={addOpen} onClose={() => setAddOpen(false)} title="Add widget" description="Choose a widget to add to this dashboard." width="lg">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {defs.map((def) => (
-            <button key={def.type} onClick={() => void addWidget(def.type)} className="flex flex-col items-start rounded-[8px] border border-[var(--border)] bg-[rgba(255,255,255,0.01)] p-4 text-left hover:bg-[var(--surface-hover)] transition-colors">
-              <span className="text-[13px] font-medium text-[var(--text)]">{def.name}</span>
-              <span className="mt-1 text-[12px] leading-5 text-[var(--text-secondary)]">{def.description}</span>
-              <span className="mt-3 flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                <span>{def.category}</span>
-                {(def.dependencies ?? []).length > 0 ? <span className="normal-case tracking-normal">· needs {def.dependencies?.join(', ')}</span> : null}
-                {(def.configSchema ?? []).length > 0 ? <span className="normal-case tracking-normal">· configurable</span> : null}
-              </span>
-            </button>
+      <Dialog open={addOpen} onClose={() => setAddOpen(false)} title="Widget gallery" description="Add widgets to build a dashboard that fits how you work." width="lg">
+        <div className="space-y-5 max-h-[60vh] overflow-y-auto pr-1">
+          {Object.entries(galleryByCategory).map(([category, items]) => (
+            <div key={category}>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">{category}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {items.map((def) => (
+                  <button key={def.type} onClick={() => void addWidget(def.type)} className="group flex flex-col items-start rounded-[10px] border border-[var(--border)] bg-[rgba(255,255,255,0.01)] p-4 text-left hover:bg-[var(--surface-hover)] hover:border-[rgba(201,184,155,0.2)] transition-all duration-150">
+                    <span className="text-[13px] font-medium text-[var(--text)]">{def.name}</span>
+                    <span className="mt-1 text-[12px] leading-5 text-[var(--text-secondary)]">{def.description}</span>
+                    <span className="mt-3 flex flex-wrap items-center gap-2 text-[10px] text-[var(--text-muted)]">
+                      <span className="uppercase tracking-[0.08em]">{def.defaultSize.w}×{def.defaultSize.h}</span>
+                      {(def.dependencies ?? []).length > 0 ? <span>· needs {def.dependencies?.join(', ')}</span> : null}
+                      {(def.configSchema ?? []).length > 0 ? <span>· configurable</span> : null}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </Dialog>
@@ -299,7 +306,7 @@ export function DashboardView() {
                   <Button size="sm" variant="ghost" onClick={() => void setActiveDashboard(d.id)}>Open</Button>
                   <button onClick={() => void duplicateDashboard(d)} className="h-8 w-8 inline-flex items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" title="Duplicate"><Copy size={14} /></button>
                   <button onClick={() => void renameDashboard(d)} className="h-8 w-8 inline-flex items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[var(--surface-hover)]" title="Rename"><Pencil size={14} /></button>
-                  <button onClick={() => void deleteDashboard(d)} disabled={dashboards.length <= 1} className="h-8 w-8 inline-flex items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(212,106,106,0.08)] hover:text-[#E7A0A0] disabled:opacity-30" title="Delete"><Trash2 size={14} /></button>
+                  <button onClick={() => void deleteDashboard(d)} disabled={dashboards.length <= 1} className="h-8 w-8 inline-flex items-center justify-center rounded-[6px] text-[var(--text-muted)] hover:bg-[rgba(199,127,127,0.08)] hover:text-[#D89A9A] disabled:opacity-30" title="Delete"><Trash2 size={14} /></button>
                 </div>
               </div>
             ))}
@@ -308,62 +315,31 @@ export function DashboardView() {
       </Dialog>
 
       <Dialog open={Boolean(renameTarget)} onClose={() => setRenameTarget(null)} title="Rename dashboard" description="Choose a clear name for this dashboard.">
-        <Input
-          value={renameValue}
-          onChange={(e) => setRenameValue(e.target.value)}
-          autoFocus
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submitRename() } }}
-        />
+        <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} autoFocus onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void submitRename() } }} />
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setRenameTarget(null)}>Cancel</Button>
           <Button variant="primary" onClick={() => void submitRename()} disabled={!renameValue.trim()}>Save name</Button>
         </div>
       </Dialog>
 
-      <Dialog
-        open={Boolean(configTarget)}
-        onClose={() => setConfigTarget(null)}
-        title="Configure widget"
-        description={configTarget ? getWidgetDef(configTarget.widgetType)?.name : undefined}
-      >
+      <Dialog open={Boolean(configTarget)} onClose={() => setConfigTarget(null)} title="Configure widget" description={configTarget ? getWidgetDef(configTarget.widgetType)?.name : undefined}>
         <div className="space-y-4">
           {(configTarget ? getWidgetDef(configTarget.widgetType)?.configSchema ?? [] : []).map((field) => (
             <div key={field.key}>
               <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">{field.label}</label>
               {field.type === 'number' ? (
-                <Input
-                  type="number"
-                  min={field.min}
-                  max={field.max}
-                  value={String(configValues[field.key] ?? field.default ?? '')}
-                  onChange={(e) => {
-                    const parsed = Number(e.target.value)
-                    setConfigValues((current) => ({ ...current, [field.key]: Number.isFinite(parsed) ? parsed : field.default }))
-                  }}
-                />
+                <Input type="number" min={field.min} max={field.max} value={String(configValues[field.key] ?? field.default ?? '')} onChange={(e) => { const parsed = Number(e.target.value); setConfigValues((current) => ({ ...current, [field.key]: Number.isFinite(parsed) ? parsed : field.default })) }} />
               ) : field.type === 'select' ? (
-                <Select
-                  value={String(configValues[field.key] ?? field.default ?? '')}
-                  onChange={(e) => setConfigValues((current) => ({ ...current, [field.key]: e.target.value }))}
-                >
+                <Select value={String(configValues[field.key] ?? field.default ?? '')} onChange={(e) => setConfigValues((current) => ({ ...current, [field.key]: e.target.value }))}>
                   {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </Select>
               ) : field.type === 'boolean' ? (
                 <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(configValues[field.key] ?? field.default)}
-                    onChange={(e) => setConfigValues((current) => ({ ...current, [field.key]: e.target.checked }))}
-                    className="accent-[#D6D9DE]"
-                  />
+                  <input type="checkbox" checked={Boolean(configValues[field.key] ?? field.default)} onChange={(e) => setConfigValues((current) => ({ ...current, [field.key]: e.target.checked }))} className="accent-[#C9B89B]" />
                   Enabled
                 </label>
               ) : (
-                <Input
-                  value={String(configValues[field.key] ?? field.default ?? '')}
-                  placeholder={field.placeholder}
-                  onChange={(e) => setConfigValues((current) => ({ ...current, [field.key]: e.target.value }))}
-                />
+                <Input value={String(configValues[field.key] ?? field.default ?? '')} placeholder={field.placeholder} onChange={(e) => setConfigValues((current) => ({ ...current, [field.key]: e.target.value }))} />
               )}
               {field.help ? <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">{field.help}</p> : null}
             </div>
