@@ -137,4 +137,26 @@ export const habitsRepository = {
   async listEntries(habitId: string): Promise<HabitEntry[]> {
     return db.habitEntries.where('habitId').equals(habitId).sortBy('date')
   },
+
+  async get(id: string): Promise<Habit | undefined> {
+    return db.habits.get(id)
+  },
+
+  async remove(id: string): Promise<{ habit: Habit; entries: HabitEntry[] } | null> {
+    const habit = await db.habits.get(id)
+    if (!habit) return null
+    const entries = await db.habitEntries.where('habitId').equals(id).toArray()
+    await db.transaction('rw', [db.habits, db.habitEntries], async () => {
+      await db.habitEntries.where('habitId').equals(id).delete()
+      await db.habits.delete(id)
+    })
+    return { habit, entries }
+  },
+
+  async restore(snapshot: { habit: Habit; entries: HabitEntry[] }): Promise<void> {
+    await db.transaction('rw', [db.habits, db.habitEntries], async () => {
+      await db.habits.put(snapshot.habit)
+      if (snapshot.entries.length > 0) await db.habitEntries.bulkPut(snapshot.entries)
+    })
+  },
 }

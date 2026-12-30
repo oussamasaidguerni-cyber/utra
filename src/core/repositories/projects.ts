@@ -83,6 +83,11 @@ export const projectsRepository = {
   },
 
   async remove(id: string): Promise<void> {
-    await db.projects.delete(id)
+    const now = nowISO()
+    await db.transaction('rw', [db.projects, db.tasks, db.milestones], async () => {
+      await db.tasks.where('projectId').equals(id).modify({ projectId: undefined, updatedAt: now })
+      await db.milestones.where('projectId').equals(id).delete()
+      await db.projects.delete(id)
+    })
   },
 }

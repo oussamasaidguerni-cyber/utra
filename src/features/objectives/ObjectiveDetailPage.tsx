@@ -99,7 +99,7 @@ export function ObjectiveDetailPage() {
   }
 
   async function removeObjective() {
-    const ok = await confirmDialog({ title: 'Delete objective', description: `Delete "${obj.title}"? Linked records will remain but will no longer be linked.`, confirmLabel: 'Delete', tone: 'danger' })
+    const ok = await confirmDialog({ title: 'Delete objective', description: `Delete "${obj.title}"? Linked tasks, projects, and habits will remain but will be detached from this objective. Objective milestones will be deleted.`, confirmLabel: 'Delete objective', tone: 'danger' })
     if (!ok) return
     await objectivesRepository.remove(obj.id)
     window.dispatchEvent(new CustomEvent('utra:data-changed'))

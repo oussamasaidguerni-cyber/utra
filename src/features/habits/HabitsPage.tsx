@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Flame, Check, ChevronLeft, ChevronRight, SkipForward, RotateCcw } from 'lucide-react'
+import { Plus, Flame, Check, ChevronLeft, ChevronRight, SkipForward, RotateCcw, MoreHorizontal, Pencil, Archive, Trash2 } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Input, TextArea } from '@/components/ui/Input'
@@ -13,6 +13,8 @@ import { useRepoQuery } from '@/hooks/useRepoQuery'
 import { habitsRepository } from '@/core/repositories/habits'
 import type { HabitType } from '@/types'
 import { todayISO, addDays, toISODate, formatDateMedium } from '@/lib/date'
+import { confirmDialog } from '@/components/ui/ConfirmDialog'
+import { toast } from '@/stores/toast-store'
 import { cn } from '@/lib/cn'
 import { calculateConsistency, calculateStreak, getHabitDayStatus, isHabitScheduledOn } from '@/core/analytics/habits'
 
@@ -54,6 +56,8 @@ export function HabitsPage() {
   const [monthCursor, setMonthCursor] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [searchParams, setSearchParams] = useSearchParams()
   const [expandedHabitId, setExpandedHabitId] = useState<string | null>(searchParams.get('habit'))
+  const [menuHabitId, setMenuHabitId] = useState<string | null>(null)
+  const [editingHabitId, setEditingHabitId] = useState<string | null>(null)
 
   useEffect(() => {
     const habitId = searchParams.get('habit')
@@ -72,20 +76,54 @@ export function HabitsPage() {
     return res
   }, [])
 
+  function openCreate() {
+    setEditingHabitId(null)
+    setName(''); setDescription(''); setType('binary'); setTarget('1'); setUnit(''); setScheduleKind('daily'); setDays([1,2,3,4,5])
+    setOpen(true)
+  }
+
+  function openEdit(habit: any) {
+    setEditingHabitId(habit.id)
+    setName(habit.name || '')
+    setDescription(habit.description || '')
+    setType(habit.type || 'binary')
+    setTarget(String(habit.target ?? 1))
+    setUnit(habit.unit || '')
+    setScheduleKind((habit.schedule?.kind ?? 'daily') as any)
+    setDays(Array.isArray(habit.schedule?.days) ? habit.schedule.days : [1,2,3,4,5])
+    setOpen(true)
+  }
+
   async function create() {
     if (!workspace || !spaceId || !name.trim()) return
     setSaving(true)
     try {
-      await habitsRepository.create({
-        workspaceId: workspace.id,
-        spaceId,
-        name,
-        description,
-        type,
-        target: type === 'binary' ? 1 : Number(target) || 1,
-        unit: type === 'binary' ? undefined : unit || undefined,
-        schedule: scheduleKind === 'daily' ? { kind: 'daily' } : { kind: scheduleKind, days },
-      })
+      const schedule = scheduleKind === 'daily' ? { kind: 'daily' as const } : { kind: scheduleKind, days }
+      if (editingHabitId) {
+        await habitsRepository.update(editingHabitId, {
+          name,
+          description,
+          type,
+          target: type === 'binary' ? 1 : Number(target) || 1,
+          unit: type === 'binary' ? undefined : (unit || undefined),
+          schedule,
+          scheduleEffectiveDate: todayISO(),
+        })
+        toast('Habit updated')
+      } else {
+        await habitsRepository.create({
+          workspaceId: workspace.id,
+          spaceId,
+          name,
+          description,
+          type,
+          target: type === 'binary' ? 1 : Number(target) || 1,
+          unit: type === 'binary' ? undefined : (unit || undefined),
+          schedule,
+        })
+        toast('Habit created')
+      }
+      setEditingHabitId(null)
       setName(''); setDescription(''); setType('binary'); setTarget('1'); setUnit(''); setScheduleKind('daily'); setDays([1,2,3,4,5]); setOpen(false)
       await refresh()
       window.dispatchEvent(new CustomEvent('utra:data-changed'))
@@ -114,6 +152,36 @@ export function HabitsPage() {
     }
   }
 
+  async function archiveHabit(habit: any) {
+    await habitsRepository.update(habit.id, { archived: true })
+    setMenuHabitId(null)
+    await refresh(); window.dispatchEvent(new CustomEvent('utra:data-changed'))
+    toast('Habit archived', {
+      actionLabel: 'Undo',
+      onAction: async () => { await habitsRepository.update(habit.id, { archived: false }); await refresh(); window.dispatchEvent(new CustomEvent('utra:data-changed')) },
+    })
+  }
+
+  async function deleteHabit(habit: any) {
+    const ok = await confirmDialog({
+      title: 'Delete habit permanently',
+      description: `Delete "${habit.name}"? This will permanently remove the habit and its historical entries from this device. If you may want the history later, use Archive instead.`,
+      confirmLabel: 'Delete habit',
+      tone: 'danger',
+    })
+    if (!ok) return
+    const snapshot = await habitsRepository.remove(habit.id)
+    setMenuHabitId(null)
+    await refresh(); await refreshEntries(); window.dispatchEvent(new CustomEvent('utra:data-changed'))
+    if (snapshot) {
+      toast('Habit deleted', {
+        tone: 'danger',
+        actionLabel: 'Undo',
+        onAction: async () => { await habitsRepository.restore(snapshot); await refresh(); await refreshEntries(); window.dispatchEvent(new CustomEvent('utra:data-changed')) },
+      })
+    }
+  }
+
   function toggleDay(day: number) {
     setDays((prev) => prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort())
   }
@@ -123,9 +191,9 @@ export function HabitsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Workspace" title="Habits" subtitle="Track consistency with flexible schedules and honest history." actions={<Button variant="primary" onClick={() => setOpen(true)}><Plus size={15} />New habit</Button>} />
+      <PageHeader eyebrow="Workspace" title="Habits" subtitle="Track consistency with flexible schedules and honest history." actions={<Button variant="primary" onClick={openCreate}><Plus size={15} />New habit</Button>} />
       {items.length === 0 ? (
-        <EmptyState icon={<Flame size={22} />} title="No habits yet" description="Create a habit to start tracking consistency in this space. Missed days are not auto-marked as failed." action={<Button variant="primary" onClick={() => setOpen(true)}><Plus size={15} />Create habit</Button>} />
+        <EmptyState icon={<Flame size={22} />} title="No habits yet" description="Create a habit to start tracking consistency in this space. Missed days are not auto-marked as failed." action={<Button variant="primary" onClick={openCreate}><Plus size={15} />Create habit</Button>} />
       ) : (
         <div className="space-y-4">
           {items.map((habit) => {
@@ -174,6 +242,22 @@ export function HabitsPage() {
                       </button>
                     ) : null}
                     <Button size="sm" variant="ghost" onClick={() => setExpandedHabitId(expanded ? null : habit.id)}>{expanded ? 'Hide' : 'History'}</Button>
+                    <div className="relative">
+                      <button onClick={() => setMenuHabitId(menuHabitId === habit.id ? null : habit.id)} className="inline-flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]" aria-label="Habit actions">
+                        <MoreHorizontal size={16} />
+                      </button>
+                      {menuHabitId === habit.id && (
+                        <>
+                          <div className="fixed inset-0 z-20" onClick={() => setMenuHabitId(null)} />
+                          <div className="absolute right-0 top-[calc(100%+6px)] z-30 min-w-[180px] rounded-[10px] border border-[var(--border)] bg-[rgba(23,25,27,0.96)] p-1.5 shadow-[var(--shadow-lg)] backdrop-blur-md animate-[fadeIn_.12s_ease-out]">
+                            <button onClick={() => { openEdit(habit); setMenuHabitId(null) }} className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"><Pencil size={14} />Edit</button>
+                            <button onClick={() => void archiveHabit(habit)} className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]"><Archive size={14} />Archive</button>
+                            <div className="my-1 h-px bg-[var(--border-subtle)]" />
+                            <button onClick={() => void deleteHabit(habit)} className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[#D89A9A] hover:bg-[rgba(199,127,127,0.08)]"><Trash2 size={14} />Delete permanently</button>
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -328,7 +412,7 @@ export function HabitsPage() {
         </div>
       )}
 
-      <Dialog open={open} onClose={() => setOpen(false)} title="New habit" description="Define a habit and how it should be tracked." width="lg">
+      <Dialog open={open} onClose={() => { setOpen(false); setEditingHabitId(null) }} title={editingHabitId ? 'Edit habit' : 'New habit'} description={editingHabitId ? 'Update habit details. Schedule changes are versioned from today.' : 'Define a habit and how it should be tracked.'} width="lg">
         <div className="space-y-4">
           <div><label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Name</label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Read, Exercise, Study" autoFocus /></div>
           <div><label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Description</label><TextArea value={description} onChange={(e) => setDescription(e.target.value)} className="min-h-[72px]" placeholder="Optional" /></div>
@@ -362,7 +446,7 @@ export function HabitsPage() {
         </div>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="primary" onClick={() => void create()} disabled={saving || !name.trim()}>{saving ? 'Creating...' : 'Create habit'}</Button>
+          <Button variant="primary" onClick={() => void create()} disabled={saving || !name.trim()}>{saving ? (editingHabitId ? 'Saving...' : 'Creating...') : (editingHabitId ? 'Save changes' : 'Create habit')}</Button>
         </div>
       </Dialog>
     </div>

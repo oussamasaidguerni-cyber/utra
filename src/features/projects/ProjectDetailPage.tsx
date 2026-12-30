@@ -104,7 +104,7 @@ export function ProjectDetailPage() {
   }
 
   async function removeProject() {
-    const ok = await confirmDialog({ title: 'Delete project', description: `Delete "${proj.name}"? Linked tasks will remain but will no longer belong to this project.`, confirmLabel: 'Delete', tone: 'danger' })
+    const ok = await confirmDialog({ title: 'Delete project', description: `Delete "${proj.name}"? Tasks will remain but will be detached from this project. Project milestones will be deleted.`, confirmLabel: 'Delete project', tone: 'danger' })
     if (!ok) return
     await projectsRepository.remove(proj.id)
     window.dispatchEvent(new CustomEvent('utra:data-changed'))
