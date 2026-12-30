@@ -254,5 +254,5 @@ select:focus-visible {
   animation: fadeIn .18s ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-enter, [class*="animate-["] { animation: none !important; }
+  .page-enter, [class*="animate-["] { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

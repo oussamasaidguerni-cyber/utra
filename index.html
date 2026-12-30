@@ -4,15 +4,32 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B0C0E" />
+    <meta name="theme-color" content="#101112" />
     <meta name="description" content="UTRA — a modular personal operating system for organizing life with clarity." />
     <meta name="color-scheme" content="dark light" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <title>UTRA</title>
+    <style>
+      #boot-splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#101112;transition:opacity .28s ease,transform .28s ease}
+      #boot-splash.hide{opacity:0;transform:scale(1.01);pointer-events:none}
+      #boot-splash .mark{width:72px;height:72px;animation:bootPulse 1.6s ease-in-out infinite}
+      @keyframes bootPulse{0%,100%{opacity:.88;transform:scale(1)}50%{opacity:1;transform:scale(1.03)}}
+      @media (prefers-reduced-motion: reduce){#boot-splash,#boot-splash .mark{transition:none;animation:none}}
+    </style>
   </head>
   <body>
+    <div id="boot-splash" aria-hidden="true">
+      <svg class="mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#D8C9AE"/><stop offset="100%" stop-color="#B9A688"/></linearGradient></defs>
+        <rect width="64" height="64" rx="16" fill="#141618"/>
+        <rect x="1" y="1" width="62" height="62" rx="15" fill="none" stroke="#2A2D31" stroke-width="1"/>
+        <path d="M22 20 L22 36 C22 43 26.5 46.5 32 46.5 C37.5 46.5 42 43 42 36 L42 20" fill="none" stroke="url(#g)" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="32" cy="34" r="2.2" fill="#C9B89B"/>
+        <path d="M32 18 L32 28" stroke="#C9B89B" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+    </div>
     <div id="root"></div>
     <script>
       (function () {

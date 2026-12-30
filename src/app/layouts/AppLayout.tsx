@@ -8,6 +8,8 @@ import { CommandPalette } from '@/components/navigation/CommandPalette'
 import { KeyboardShortcuts } from '@/components/navigation/KeyboardShortcuts'
 import { ConfirmDialogHost } from '@/components/ui/ConfirmDialog'
 import { Toaster } from '@/components/ui/Toaster'
+import { NotificationCenter } from '@/components/notifications/NotificationCenter'
+import { useNavigationGestures } from '@/hooks/useNavigationGestures'
 import { AppearanceApplier } from '@/components/AppearanceApplier'
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
 import { QuickCreateSheet } from '@/components/mobile/QuickCreateSheet'
@@ -25,6 +27,7 @@ function usePageTitle() {
 }
 
 export function AppLayout() {
+  useNavigationGestures()
   const spaces = useAppStore((s) => s.spaces)
   const settings = useAppStore((s) => s.settings)
   const activeSpace = spaces.find((s) => s.id === settings?.activeSpaceId) ?? spaces[0]
@@ -62,6 +65,7 @@ export function AppLayout() {
               <span>Command palette</span>
               <kbd className="ml-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">Ctrl K</kbd>
             </button>
+            <NotificationCenter />
             <Link
               to="/search"
               className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"

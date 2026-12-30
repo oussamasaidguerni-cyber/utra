@@ -79,6 +79,13 @@ export function TasksPage() {
   const [bulkTag, setBulkTag] = useState('')
   const [dragTaskId, setDragTaskId] = useState<string | null>(null)
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; task: Task } | null>(null)
+
+  useEffect(() => {
+    if (!contextMenu) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setContextMenu(null) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [contextMenu])
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null)
   const [editFieldName, setEditFieldName] = useState('')
   const [editFieldType, setEditFieldType] = useState<CustomFieldType>('text')
