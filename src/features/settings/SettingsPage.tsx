@@ -170,15 +170,60 @@ export function SettingsPage() {
         </section>
 
         <section className="border-t border-[var(--border-subtle)] pt-6">
-          <h2 className="text-[16px] font-semibold text-[var(--text)]">Preferences</h2>
-          <p className="mt-1 text-[13px] text-[var(--text-secondary)]">Personal defaults used across UTRA.</p>
+          <h2 className="text-[16px] font-semibold text-[var(--text)]">Appearance Studio</h2>
+          <p className="mt-1 text-[13px] text-[var(--text-secondary)]">Tune the interface. Changes apply instantly and persist on this device.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 max-w-2xl">
             <div>
               <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Theme</label>
-              <p className="flex h-9 items-center rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--bg-secondary)] px-3 text-[14px] text-[var(--text-secondary)]">
-                Dark institutional
-              </p>
+              <Select value={settings.theme} onChange={(e) => void updateSettings({ theme: e.target.value as 'dark' | 'light' })}>
+                <option value="dark">Dark</option>
+                <option value="light">Light</option>
+              </Select>
             </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Accent</label>
+              <Select value={settings.accent ?? 'champagne'} onChange={(e) => void updateSettings({ accent: e.target.value })}>
+                <option value="champagne">Champagne</option>
+                <option value="sand">Sand</option>
+                <option value="sage">Sage</option>
+                <option value="slate">Slate</option>
+                <option value="rose">Rose</option>
+              </Select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Density</label>
+              <Select value={settings.density ?? 'comfortable'} onChange={(e) => void updateSettings({ density: e.target.value as any })}>
+                <option value="compact">Compact</option>
+                <option value="comfortable">Comfortable</option>
+                <option value="spacious">Spacious</option>
+              </Select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Corner radius</label>
+              <Select value={settings.radius ?? 'soft'} onChange={(e) => void updateSettings({ radius: e.target.value as any })}>
+                <option value="sharp">Sharp</option>
+                <option value="soft">Soft</option>
+                <option value="rounded">Rounded</option>
+              </Select>
+            </div>
+          </div>
+          <div className="mt-4 rounded-[10px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 max-w-2xl">
+            <p className="text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">Live preview</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <div className="rounded-[var(--radius-md)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
+                <p className="text-[13px] font-medium text-[var(--text)]">Surface sample</p>
+                <p className="mt-1 text-[12px] text-[var(--text-secondary)]">Typography and spacing respond to your choices.</p>
+              </div>
+              <button className="h-9 rounded-[var(--radius-md)] bg-[var(--accent)] px-4 text-[13px] font-medium text-[#141515]">Accent action</button>
+              <button className="h-9 rounded-[var(--radius-md)] border border-[var(--border)] px-4 text-[13px] text-[var(--text)]">Secondary</button>
+            </div>
+          </div>
+        </section>
+
+        <section className="border-t border-[var(--border-subtle)] pt-6">
+          <h2 className="text-[16px] font-semibold text-[var(--text)]">Preferences</h2>
+          <p className="mt-1 text-[13px] text-[var(--text-secondary)]">Personal defaults used across UTRA.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 max-w-2xl">
             <div>
               <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">Currency</label>
               <Select value={settings.currency} onChange={(e) => void updateSettings({ currency: e.target.value })}>

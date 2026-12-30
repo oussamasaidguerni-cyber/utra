@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Flame, Target, FolderKanban, Activity, ChevronRight } from 'lucide-react'
+import { Flame, FolderKanban, ChevronRight } from 'lucide-react'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useAppStore } from '@/stores/app-store'
 import { useRepoQuery } from '@/hooks/useRepoQuery'
@@ -13,6 +13,7 @@ import { calculateObjectiveProgress, calculateProjectProgress } from '@/core/ana
 import { todayISO, formatDateMedium } from '@/lib/date'
 import type { Objective } from '@/types'
 import { cn } from '@/lib/cn'
+import { ActivityHeatmap } from '@/components/charts/ActivityHeatmap'
 
 export function ProgressPage() {
   const settings = useAppStore((s) => s.settings)
@@ -40,6 +41,10 @@ export function ProgressPage() {
     if (!spaceId) return []
     return (await db.activityEvents.where('spaceId').equals(spaceId).toArray()).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8)
   }, [spaceId])
+  const { data: activityAll } = useRepoQuery(async () => {
+    if (!spaceId) return []
+    return db.activityEvents.where('spaceId').equals(spaceId).toArray()
+  }, [spaceId])
 
   const today = todayISO()
   const habitItems = (habits ?? []).filter((h) => !h.archived)
@@ -49,6 +54,22 @@ export function ProgressPage() {
   const activeObjectives = (objectives ?? []).filter((o) => o.status === 'active').slice(0, 4)
   const openTasks = (tasks ?? []).filter((t) => !t.parentTaskId && t.status !== 'done').length
   const doneTasks = (tasks ?? []).filter((t) => !t.parentTaskId && t.status === 'done').length
+
+  const heatmapData = useMemo(() => {
+    const map: Record<string, number> = {}
+    for (const e of (activityAll ?? [])) {
+      const d = (e.createdAt ?? '').slice(0, 10)
+      if (d) map[d] = (map[d] ?? 0) + 1
+    }
+    for (const e of (habitEntries ?? [])) {
+      const d = e.date
+      if (d && (e.value ?? 0) > 0) map[d] = (map[d] ?? 0) + 1
+    }
+    for (const t of (tasks ?? [])) {
+      if (t.completedAt) { const d = t.completedAt.slice(0,10); if (d) map[d] = (map[d] ?? 0) + 1 }
+    }
+    return map
+  }, [activityAll, habitEntries, tasks])
 
   return (
     <div className="pb-4">
@@ -62,6 +83,10 @@ export function ProgressPage() {
         <Metric label="Habits today" value={`${doneToday}/${todayHabits.length}`} note={todayHabits.length === 0 ? 'No habits scheduled' : 'Completed today'} />
         <Metric label="Tasks" value={`${doneTasks}`} note={`${openTasks} still open`} />
       </div>
+
+      <section className="mt-6">
+        <ActivityHeatmap data={heatmapData} days={140} title="Activity" />
+      </section>
 
       <section className="mt-6">
         <div className="mb-3 flex items-center justify-between">

@@ -359,6 +359,10 @@ export interface AppSettings {
   activeWorkspaceId: ID
   activeSpaceId: ID | null
   theme: 'dark' | 'light'
+  accent?: string
+  density?: 'compact' | 'comfortable' | 'spacious'
+  radius?: 'sharp' | 'soft' | 'rounded'
+  fontScale?: number
   sidebarCollapsed: boolean
   sidebarOrder: ModuleId[]
   enabledModules: ModuleId[] // global module visibility

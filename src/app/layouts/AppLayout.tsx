@@ -7,6 +7,8 @@ import { MobileNav } from '@/components/navigation/MobileNav'
 import { CommandPalette } from '@/components/navigation/CommandPalette'
 import { KeyboardShortcuts } from '@/components/navigation/KeyboardShortcuts'
 import { ConfirmDialogHost } from '@/components/ui/ConfirmDialog'
+import { Toaster } from '@/components/ui/Toaster'
+import { AppearanceApplier } from '@/components/AppearanceApplier'
 import { MobileBottomNav } from '@/components/mobile/MobileBottomNav'
 import { QuickCreateSheet } from '@/components/mobile/QuickCreateSheet'
 import { useAppStore } from '@/stores/app-store'
@@ -34,9 +36,11 @@ export function AppLayout() {
       <Sidebar />
       <MobileNav />
 
+      <AppearanceApplier />
       <CommandPalette />
       <KeyboardShortcuts />
       <ConfirmDialogHost />
+      <Toaster />
       <QuickCreateSheet open={quickCreateOpen} onClose={() => setQuickCreateOpen(false)} />
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex min-h-[56px] items-center justify-between gap-3 border-b border-[rgba(255,255,255,0.06)] bg-[rgba(11,12,14,0.84)] px-4 backdrop-blur-xl md:h-[60px] md:px-6" style={{ paddingTop: 'env(safe-area-inset-top)' }}>

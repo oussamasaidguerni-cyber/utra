@@ -9,6 +9,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Badge } from '@/components/ui/Badge'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { confirmDialog } from '@/components/ui/ConfirmDialog'
+import { toast } from '@/stores/toast-store'
 import { useAppStore } from '@/stores/app-store'
 import { useRepoQuery } from '@/hooks/useRepoQuery'
 import { tasksRepository } from '@/core/repositories/tasks'
@@ -77,6 +78,7 @@ export function TasksPage() {
   const [bulkCategory, setBulkCategory] = useState('')
   const [bulkTag, setBulkTag] = useState('')
   const [dragTaskId, setDragTaskId] = useState<string | null>(null)
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; task: Task } | null>(null)
   const [editingFieldId, setEditingFieldId] = useState<string | null>(null)
   const [editFieldName, setEditFieldName] = useState('')
   const [editFieldType, setEditFieldType] = useState<CustomFieldType>('text')
@@ -123,13 +125,28 @@ export function TasksPage() {
     } finally { setSaving(false) }
   }
 
-  async function toggle(task: Task) { await tasksRepository.toggleDone(task.id); await refreshAll() }
+  async function toggle(task: Task) {
+    const wasDone = task.status === 'done'
+    await tasksRepository.toggleDone(task.id); await refreshAll()
+    toast(wasDone ? 'Task marked as active' : 'Task completed', {
+      actionLabel: 'Undo',
+      onAction: async () => { await tasksRepository.toggleDone(task.id); await refreshAll() },
+    })
+  }
   async function remove(task: Task) {
     const ok = await confirmDialog({ title: 'Delete task', description: `Delete "${task.title}" and its subtasks?`, confirmLabel: 'Delete', tone: 'danger' })
     if (!ok) return
     await tasksRepository.remove(task.id); await refreshAll()
+    toast('Task deleted', { tone: 'danger' })
   }
-  async function setStatus(task: Task, status: TaskStatus) { await tasksRepository.update(task.id, { status }); await refreshAll() }
+  async function setStatus(task: Task, status: TaskStatus) {
+    const prev = task.status
+    await tasksRepository.update(task.id, { status }); await refreshAll()
+    toast(`Task moved to ${STATUS_LABELS[status].toLowerCase()}`, {
+      actionLabel: 'Undo',
+      onAction: async () => { await tasksRepository.update(task.id, { status: prev }); await refreshAll() },
+    })
+  }
 
   function toggleSelect(id: string) { setSelectedIds((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n }) }
   function allVisibleSelected() { return filtered.length > 0 && filtered.every((t) => selectedIds.has(t.id)) }
@@ -242,8 +259,10 @@ export function TasksPage() {
             ))}
           </div>
           {selectedIds.size > 0 && view === 'list' && (
-            <div className="flex w-full flex-wrap items-center gap-2 text-[12px] rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-2">
-              <span className="text-[var(--text-muted)] px-1">{selectedIds.size} selected</span>
+            <div className="flex w-full flex-wrap items-center gap-2 text-[12px] rounded-[10px] border border-[rgba(201,184,155,0.18)] bg-[rgba(23,25,27,0.96)] p-2.5 shadow-[var(--shadow-md)] animate-[fadeSlideUp_.16s_ease-out]">
+              <span className="text-[var(--text)] font-medium px-1 tabular-nums">{selectedIds.size} selected</span>
+              <button onClick={() => setSelectedIds(new Set())} className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] px-1">Clear</button>
+              <span className="h-4 w-px bg-[var(--border-subtle)]" />
               <Select value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value as TaskStatus)} className="w-[130px] h-8"><option value="todo">To do</option><option value="in_progress">In progress</option><option value="done">Done</option></Select>
               <Button size="sm" variant="secondary" onClick={() => void bulkApply({ status: bulkStatus })}>Apply status</Button>
               <Select value={bulkPriority} onChange={(e) => setBulkPriority(e.target.value as Priority)} className="w-[120px] h-8">{priorities.map((p) => <option key={p} value={p}>{p}</option>)}</Select>
@@ -273,7 +292,7 @@ export function TasksPage() {
               {filtered.map((task) => {
                 const overdue = isOverdue(task)
                 return (
-                  <li key={task.id} className="grid grid-cols-[32px_minmax(0,1fr)_40px] items-start gap-2 px-3 py-3 sm:px-4 sm:gap-3 md:grid-cols-[36px_36px_minmax(0,1fr)_140px_120px_120px_140px_120px_44px] md:items-center hover:bg-[rgba(255,255,255,0.01)]">
+                  <li key={task.id} onContextMenu={(e) => { e.preventDefault(); setContextMenu({ x: e.clientX, y: e.clientY, task }) }} className="group grid grid-cols-[32px_minmax(0,1fr)_40px] items-start gap-2 px-3 py-3 sm:px-4 sm:gap-3 md:grid-cols-[36px_36px_minmax(0,1fr)_140px_120px_120px_140px_120px_44px] md:items-center hover:bg-[rgba(255,255,255,0.02)]">
                     <div className="hidden md:block pt-0.5 md:pt-0"><input type="checkbox" checked={selectedIds.has(task.id)} onChange={() => toggleSelect(task.id)} className="accent-[#D6D9DE]" /></div>
                     <button onClick={() => void toggle(task)} className="mt-0.5 md:mt-0 inline-flex h-8 w-8 items-center justify-center text-[var(--text-muted)] hover:text-[var(--text)]" aria-label="Toggle task">
                       {task.status === 'done' ? <CheckCircle2 size={20} className="text-[var(--success)]" /> : <Circle size={20} />}
@@ -411,6 +430,18 @@ export function TasksPage() {
           <Button variant="primary" onClick={() => void createTask()} disabled={saving || !title.trim()}>{saving ? 'Creating...' : 'Create task'}</Button>
         </div>
       </Dialog>
+
+      {contextMenu && (
+        <div className="fixed inset-0 z-[70]" onClick={() => setContextMenu(null)} onContextMenu={(e) => { e.preventDefault(); setContextMenu(null) }}>
+          <div className="absolute min-w-[180px] rounded-[10px] border border-[var(--border)] bg-[rgba(23,25,27,0.96)] p-1.5 shadow-[var(--shadow-lg)] backdrop-blur-md animate-[fadeIn_.12s_ease-out]" style={{ top: Math.min(contextMenu.y, window.innerHeight - 220), left: Math.min(contextMenu.x, window.innerWidth - 200) }} onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => { setSelectedTaskId(contextMenu.task.id); setContextMenu(null) }} className="flex w-full items-center rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]">Open</button>
+            <button onClick={() => { void toggle(contextMenu.task); setContextMenu(null) }} className="flex w-full items-center rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]">{contextMenu.task.status === 'done' ? 'Mark as active' : 'Mark as done'}</button>
+            <button onClick={() => { void setStatus(contextMenu.task, 'in_progress'); setContextMenu(null) }} className="flex w-full items-center rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text)]">Mark in progress</button>
+            <div className="my-1 h-px bg-[var(--border-subtle)]" />
+            <button onClick={() => { void remove(contextMenu.task); setContextMenu(null) }} className="flex w-full items-center rounded-[6px] px-2.5 py-2 text-left text-[13px] text-[#D89A9A] hover:bg-[rgba(199,127,127,0.08)]">Delete</button>
+          </div>
+        </div>
+      )}
 
       <Dialog open={manageOpen} onClose={() => setManageOpen(false)} title="Task fields & categories" description="Manage categories and custom fields for tasks in this workspace." width="lg">
         <div className="space-y-6">
